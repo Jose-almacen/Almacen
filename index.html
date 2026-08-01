@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1b2733">
+<title>Almacén · Gestión</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --ink:#1b2733; --ink2:#45566a; --muted:#8195a8;
+  --bg:#eef2f5; --card:#ffffff; --line:#d8e0e7;
+  --amber:#f5a623; --amber-dk:#c77f00;
+  --ok:#1e8e5a; --warn:#c77f00; --bad:#c0392b; --gray:#7f8c8d;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;padding-bottom:76px}
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header.top .logo{width:34px;height:34px;border-radius:8px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--ink);font-size:18px}
+header.top h1{font-size:17px;font-weight:700;letter-spacing:.3px}
+header.top small{display:block;font-size:11px;color:#a9b8c6;font-weight:400}
+main{padding:14px;max-width:640px;margin:0 auto}
+.view{display:none}.view.active{display:block}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:18px 2px 8px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--amber)}
+button{border:none;border-radius:10px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-p{background:var(--amber);color:var(--ink);width:100%}
+.btn-s{background:#e6ebf0;color:var(--ink)}
+.btn-d{background:#fdecea;color:var(--bad)}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:8px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.b-buena{background:#e3f6ec;color:var(--ok)}
+.b-dañada{background:#fdecea;color:var(--bad)}
+.b-en_reparacion{background:#fdf3e0;color:var(--warn)}
+.b-desincorporada{background:#ececec;color:var(--gray)}
+.b-prestada{background:#e8f0fe;color:#2b5cad}
+.meta{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.5}
+.meta b{color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:14px}
+.scanbox{background:var(--ink);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.scanbox label{color:#a9b8c6}
+.scanbox input{background:#0f1720;border-color:#2e3d4c;color:#fff;font-size:18px;letter-spacing:1px}
+.scanbox .hint{font-size:11.5px;color:#7d8fa1;margin-top:8px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cart-item:last-child{border:none}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;color:var(--muted);font-size:10.5px;font-weight:600;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:0}
+nav.tabs button .ic{font-size:21px;line-height:1}
+nav.tabs button.on{color:var(--amber-dk)}
+.pillbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.pillbar button{white-space:nowrap;background:#e6ebf0;color:var(--ink2);font-size:13px;padding:9px 14px;border-radius:99px;font-weight:600}
+.pillbar button.on{background:var(--ink);color:#fff}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,32,.55);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:92vh;overflow-y:auto}
+.modal h3{font-size:17px;margin-bottom:4px}
+.modal .close{float:right;background:#e6ebf0;width:34px;height:34px;border-radius:99px;font-size:16px;padding:0}
+svg.bc{width:100%;max-height:70px;margin-top:8px}
+.fab-add{position:fixed;bottom:86px;right:16px;width:56px;height:56px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:25;display:none;align-items:center;justify-content:center}
+.fab-add.show{display:flex}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.card.vencido{border:1.5px solid #e5b4ae;background:#fff9f8}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat .n{font-size:26px;font-weight:800}
+.stat .l{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.hist-item{padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.hist-item:last-child{border:none}
+.hist-item .d{color:var(--muted);font-size:11.5px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+table.inv{width:100%;border-collapse:collapse;font-size:12.5px}
+table.inv th,table.inv td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+table.inv th{font-size:10.5px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  body{padding:0;background:#fff}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block!important;position:absolute;top:0;left:0;width:100%;padding:24px;font-size:13px;color:#000}
+}
+#printArea h1{font-size:18px;margin-bottom:2px}
+#printArea .sub{color:#333;font-size:12px;margin-bottom:14px}
+#printArea table{width:100%;border-collapse:collapse;margin:12px 0}
+#printArea th,#printArea td{border:1px solid #444;padding:6px 8px;text-align:left;font-size:12px}
+#printArea .firma{margin-top:60px;display:flex;gap:40px}
+#printArea .firma div{flex:1;border-top:1px solid #000;padding-top:6px;text-align:center;font-size:12px}
+.loading{text-align:center;padding:60px 20px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">A</div>
+  <div><h1>Gestión de Almacén</h1><small id="fechaHoy"></small></div>
+</header>
+<div id="avisoRespaldo" style="display:none;background:#3d2b0a;color:#ffd48a;padding:10px 14px;font-size:12.5px;line-height:1.5">
+  ⚠️ Al abrir este archivo directamente, el teléfono a veces no guarda los datos entre sesiones. Exporte un respaldo seguido.
+  <button style="background:#ffd48a;color:#3d2b0a;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;margin-top:6px" onclick="exportar()">Exportar respaldo ahora</button>
+</div>
+
+<main>
+<div class="loading" id="loading">Cargando datos…</div>
+
+<!-- ============ PRÉSTAMOS ============ -->
+<section class="view" id="v-prestamo">
+  <div class="stat-grid">
+    <div class="stat"><div class="n" id="stDisp">0</div><div class="l">Disponibles</div></div>
+    <div class="stat"><div class="n" id="stPrest">0</div><div class="l">Prestadas</div></div>
+    <div class="stat"><div class="n" id="stVenc" style="color:var(--bad)">0</div><div class="l">Pendientes</div></div>
+  </div>
+
+  <div class="scanbox">
+    <label>Escanear / escribir código</label>
+    <div class="row" style="margin-top:0">
+      <input id="scanInput" class="grow" placeholder="EMP001 o código de herramienta" autocomplete="off" enterkeyhint="go">
+      <button class="btn-p btn-sm" style="padding:12px 16px" onclick="agregarCodigoManual()">Agregar</button>
+    </div>
+    <button class="btn-p" style="margin-top:10px" onclick="abrirCamara()">📷 Escanear con la cámara</button>
+    <div class="hint">Use la cámara del teléfono, un lector de código de barras, o escriba el código y toque "Agregar". Primero el empleado, luego cada herramienta.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:14px;color:var(--ink2)">Empleado solicitante</h3>
+    <div id="pEmp" class="empty" style="padding:14px">Escanee o seleccione un empleado</div>
+    <select id="pEmpSel" style="margin-top:8px"></select>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:14px;color:var(--ink2)">Herramientas a prestar</h3>
+    <div id="pCart"><div class="empty" style="padding:14px">Sin herramientas agregadas</div></div>
+  </div>
+
+  <button class="btn-p" id="btnPrestar">Registrar préstamo y emitir vale</button>
+
+  <h2 class="sec">Devoluciones · préstamos activos</h2>
+  <div id="pActivos"></div>
+</section>
+
+<!-- ============ HERRAMIENTAS ============ -->
+<section class="view" id="v-herr">
+  <input id="hBuscar" placeholder="Buscar por código, descripción, ubicación…" style="margin-bottom:10px">
+  <div class="pillbar" id="hFiltros">
+    <button data-f="todas" class="on">Todas</button>
+    <button data-f="disponibles">Disponibles</button>
+    <button data-f="prestadas">Prestadas</button>
+    <button data-f="dañada">Dañadas</button>
+    <button data-f="en_reparacion">En reparación</button>
+    <button data-f="desincorporada">Desincorporadas</button>
+  </div>
+  <div id="hLista"></div>
+</section>
+
+<!-- ============ HORAS (CHECADOR + MANUAL) ============ -->
+<section class="view" id="v-horas">
+  <div class="card">
+    <h3 style="font-size:14px;color:var(--ink2)">Marcar entrada / salida</h3>
+    <label>Empleado</label>
+    <select id="hoEmp"></select>
+    <label>Área de trabajo</label>
+    <select id="hoArea"></select>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-p grow" onclick="marcarEntrada()">▶ Marcar entrada</button>
+    </div>
+  </div>
+
+  <h2 class="sec">En curso ahora</h2>
+  <div id="hoActivos"></div>
+
+  <h2 class="sec">Registrar horas manualmente</h2>
+  <div class="card">
+    <label>Empleado</label>
+    <select id="hmEmp"></select>
+    <label>Área de trabajo</label>
+    <select id="hmArea"></select>
+    <label>Fecha (DD/MM/AAAA)</label>
+    <input id="hmFecha" inputmode="numeric" placeholder="Ej: 18/07/2026" maxlength="10" oninput="autoFecha(this)">
+    <label>Horas trabajadas</label>
+    <input id="hmHoras" type="number" step="0.25" min="0" inputmode="decimal" placeholder="Ej: 8">
+    <label>Nota (opcional)</label>
+    <input id="hmNota" placeholder="Ej: turno de la mañana">
+    <button class="btn-p" style="margin-top:12px;width:100%" onclick="registrarHorasManual()">Registrar horas</button>
+  </div>
+
+  <h2 class="sec">Últimos registros</h2>
+  <div id="hoHistorial"></div>
+</section>
+
+<!-- ============ EMPLEADOS ============ -->
+<section class="view" id="v-emp">
+  <input id="eBuscar" placeholder="Buscar empleado…" style="margin-bottom:10px">
+  <div id="eLista"></div>
+</section>
+
+<!-- ============ MÁS ============ -->
+<section class="view" id="v-mas">
+  <div class="pillbar" id="masTabs">
+    <button data-t="dashboard" class="on">Dashboard</button>
+    <button data-t="casas">Casas</button>
+    <button data-t="vehiculos">Vehículos</button>
+    <button data-t="supervisores">Supervisores</button>
+    <button data-t="areas">Áreas</button>
+    <button data-t="jsa">JSA</button>
+    <button data-t="reportes">Reportes</button>
+  </div>
+  <div id="masDash">
+    <h2 class="sec">Herramientas</h2>
+    <div class="stat-grid" id="dashHerr"></div>
+    <h2 class="sec">Casas</h2>
+    <div class="stat-grid" id="dashCasas"></div>
+    <div id="dashCasasList"></div>
+    <h2 class="sec">Vehículos</h2>
+    <div class="stat-grid" id="dashVeh"></div>
+    <h2 class="sec">Empleados y préstamos</h2>
+    <div class="stat-grid" id="dashEmp"></div>
+    <h2 class="sec">Horas-hombre por área</h2>
+    <div id="dashHoras"></div>
+  </div>
+  <div id="masCasas" style="display:none">
+    <button class="btn-p" style="margin-bottom:10px" onclick="openCasa()">+ Nueva casa</button>
+    <div id="cLista"></div>
+  </div>
+  <div id="masSup" style="display:none">
+    <button class="btn-p" style="margin-bottom:10px" onclick="openSup()">+ Nuevo supervisor</button>
+    <div id="supLista"></div>
+  </div>
+  <div id="masAreas" style="display:none">
+    <button class="btn-p" style="margin-bottom:10px" onclick="openArea()">+ Nueva área de trabajo</button>
+    <div id="areaLista"></div>
+  </div>
+  <div id="masVeh" style="display:none">
+    <button class="btn-p" style="margin-bottom:10px" onclick="openVeh()">+ Nuevo vehículo</button>
+    <div id="vLista"></div>
+  </div>
+  <div id="masJSA" style="display:none">
+    <div class="pillbar" id="jsaSubTabs">
+      <button data-jt="registros" class="on">Registros</button>
+      <button data-jt="plantillas">Plantillas</button>
+    </div>
+    <div id="jsaRegistros">
+      <button class="btn-p" style="margin-bottom:10px" onclick="openJSA()">+ Nuevo JSA / Análisis de tarea</button>
+      <div id="jsaLista"></div>
+    </div>
+    <div id="jsaPlantillas" style="display:none">
+      <div class="meta" style="margin-bottom:10px">Las plantillas guardan herramientas, materiales y pasos estándar de una actividad. Al crear un JSA, elija la plantilla y solo seleccione los empleados de turno.</div>
+      <button class="btn-p" style="margin-bottom:10px" onclick="openPlantillaJSA()">+ Nueva plantilla</button>
+      <div id="plaLista"></div>
+    </div>
+  </div>
+  <div id="masRep" style="display:none">
+    <div class="card"><h3>Envío por WhatsApp</h3>
+      <div class="meta">Defina el número al que normalmente enviará los reportes. Al compartir, primero se genera el PDF y luego se abre el chat de este contacto para que lo adjunte con un toque.</div>
+      <label>Número de WhatsApp (con código de país)</label>
+      <input id="waTel" placeholder="Ej: 584121234567" inputmode="tel" oninput="guardarTelWA(this.value)">
+      <div class="hint" style="margin-top:6px;color:var(--muted);font-size:11.5px">Sin espacios ni signo +. Ej. Venezuela: 58 412 1234567 → 584121234567</div>
+    </div>
+    <div class="card"><h3>Inventario de herramientas</h3>
+      <div class="meta">Listado completo, filtrable, en PDF.</div>
+      <div class="row" style="margin-top:10px">
+        <select id="invUbi" class="grow"><option value="">Toda ubicación</option></select>
+        <select id="invEst" class="grow"><option value="">Todo estado</option>
+          <option value="buena">Buena</option><option value="dañada">Dañada</option>
+          <option value="en_reparacion">En reparación</option><option value="desincorporada">Desincorporada</option></select>
+      </div>
+      <button class="btn-p" style="margin-top:10px" onclick="compartirInventario()">📤 Generar PDF y enviar por WhatsApp</button>
+      <button class="btn-s" style="margin-top:8px;width:100%" onclick="printInventario()">Imprimir en papel normal</button>
+    </div>
+    <div class="card"><h3>Herramientas prestadas</h3>
+      <div class="meta">Quién tiene cada herramienta y desde cuándo.</div>
+      <button class="btn-p" style="margin-top:10px;width:100%" onclick="compartirPrestadas()">📤 Generar PDF y enviar por WhatsApp</button>
+      <button class="btn-s" style="margin-top:8px;width:100%" onclick="printPrestadas()">Imprimir en papel normal</button>
+    </div>
+    <div class="card"><h3>Movimientos de casas</h3>
+      <div class="meta">Asignaciones, cambios y salidas de empleados, con fecha y hora.</div>
+      <button class="btn-p" style="margin-top:10px;width:100%" onclick="compartirMovCasas()">📤 Generar PDF y enviar por WhatsApp</button>
+      <button class="btn-s" style="margin-top:8px;width:100%" onclick="printMovCasas()">Imprimir en papel normal</button>
+    </div>
+    <div class="card"><h3>Horas-hombre por área</h3>
+      <div class="meta">Total de horas registradas por horno / línea, y por empleado.</div>
+      <button class="btn-p" style="margin-top:10px;width:100%" onclick="compartirHoras()">📤 Generar PDF y enviar por WhatsApp</button>
+      <button class="btn-s" style="margin-top:8px;width:100%" onclick="printHoras()">Imprimir en papel normal</button>
+    </div>
+    <div class="card"><h3>Listado general de JSA</h3>
+      <div class="meta">Índice de todos los análisis de trabajo seguro realizados, para soporte de auditoría HSE.</div>
+      <button class="btn-p" style="margin-top:10px;width:100%" onclick="compartirListadoJSA()">📤 Generar PDF y enviar por WhatsApp</button>
+      <button class="btn-s" style="margin-top:8px;width:100%" onclick="printListadoJSA()">Imprimir en papel normal</button>
+    </div>
+    <div class="card"><h3>Copia de seguridad</h3>
+      <div class="meta">Descargue sus datos o restaure una copia.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn-s grow" onclick="exportar()">Exportar datos</button>
+        <button class="btn-s grow" onclick="document.getElementById('impFile').click()">Importar</button>
+        <input type="file" id="impFile" accept=".json" style="display:none" onchange="importar(this)">
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<button class="fab-add" id="fab">+</button>
+
+<nav class="tabs">
+  <button data-v="prestamo" class="on"><span class="ic">⇄</span>Préstamos</button>
+  <button data-v="herr"><span class="ic">🔧</span>Herramientas</button>
+  <button data-v="horas"><span class="ic">⏱</span>Horas</button>
+  <button data-v="emp"><span class="ic">👤</span>Empleados</button>
+  <button data-v="mas"><span class="ic">≡</span>Más</button>
+</nav>
+
+<!-- ============ MODALES ============ -->
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= ESTADO ================= */
+let DB = {empleados:[], herramientas:[], casas:[], vehiculos:[], prestamos:[], eventos:[], histCasas:[], supervisores:[], areas:[], horas:[], turnosActivos:[], jsas:[], plantillasJSA:[], seq:{emp:1,prest:1,sup:1,jsa:1,pla:1}, config:{waTel:''}};
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const ESTADOS={buena:'Buena','dañada':'Dañada',en_reparacion:'En reparación',desincorporada:'Desincorporada'};
+const hoy=()=>new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+const ahora=()=>new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+$('#fechaHoy').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ================= ALMACENAMIENTO REAL (IndexedDB + respaldo en localStorage) ================= */
+const IDB_NAME='AlmacenApp', IDB_STORE='kv', IDB_KEY='almacen-db';
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=()=>{ if(!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbGet(key){
+  const db=await idbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(IDB_STORE,'readonly');
+    const req=tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbSet(key,value){
+  const db=await idbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(value,key);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function guardar(){
+  const json=JSON.stringify(DB);
+  let ok=false;
+  try{ await idbSet(IDB_KEY,json); ok=true; }catch(e){}
+  try{ localStorage.setItem(IDB_KEY,json); ok=true; }catch(e){}
+  if(!ok) toast('No se pudo guardar. Revise el espacio de almacenamiento del teléfono.');
+}
+async function cargar(){
+  let cargado=false;
+  try{
+    const v=await idbGet(IDB_KEY);
+    if(v){ DB=JSON.parse(v); cargado=true; }
+  }catch(e){}
+  if(!cargado){
+    try{
+      const v=localStorage.getItem(IDB_KEY);
+      if(v){ DB=JSON.parse(v); cargado=true; try{await idbSet(IDB_KEY,v);}catch(e){} }
+    }catch(e){}
+  }
+  if(!DB.config) DB.config={waTel:''};
+  if(!DB.histCasas) DB.histCasas=[];
+  if(!DB.supervisores) DB.supervisores=[];
+  if(!DB.areas) DB.areas=[];
+  if(!DB.horas) DB.horas=[];
+  if(!DB.turnosActivos) DB.turnosActivos=[];
+  if(!DB.seq.sup) DB.seq.sup=1;
+  if(!DB.jsas) DB.jsas=[];
+  if(!DB.seq.jsa) DB.seq.jsa=1;
+  if(!DB.plantillasJSA) DB.plantillasJSA=[];
+  if(!DB.seq.pla) DB.seq.pla=1;
+  $('#waTel').value=DB.config.waTel||'';
+  $('#loading').style.display='none';
+  showView('prestamo'); renderAll();
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ================= NAVEGACIÓN ================= */
+function showView(v){
+  $$('.view').forEach(x=>x.classList.remove('active'));
+  $('#v-'+v).classList.add('active');
+  $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const fab=$('#fab');
+  if(v==='herr'){fab.classList.add('show');fab.onclick=()=>openHerr();}
+  else if(v==='emp'){fab.classList.add('show');fab.onclick=()=>openEmp();}
+  else fab.classList.remove('show');
+  if(v==='prestamo') setTimeout(()=>$('#scanInput').focus(),150);
+}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+$('#masTabs').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  $$('#masTabs button').forEach(b=>b.classList.toggle('on',b===e.target));
+  $('#masDash').style.display=e.target.dataset.t==='dashboard'?'':'none';
+  $('#masCasas').style.display=e.target.dataset.t==='casas'?'':'none';
+  $('#masVeh').style.display=e.target.dataset.t==='vehiculos'?'':'none';
+  $('#masSup').style.display=e.target.dataset.t==='supervisores'?'':'none';
+  $('#masAreas').style.display=e.target.dataset.t==='areas'?'':'none';
+  $('#masJSA').style.display=e.target.dataset.t==='jsa'?'':'none';
+  $('#masRep').style.display=e.target.dataset.t==='reportes'?'':'none';
+});
+$('#jsaSubTabs').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  $$('#jsaSubTabs button').forEach(b=>b.classList.toggle('on',b===e.target));
+  $('#jsaRegistros').style.display=e.target.dataset.jt==='registros'?'':'none';
+  $('#jsaPlantillas').style.display=e.target.dataset.jt==='plantillas'?'':'none';
+});
+
+/* ================= MODAL ================= */
+function openModal(html){$('#modalBox').innerHTML='<button class="close" onclick="closeModal()">✕</button>'+html;$('#modalBg').classList.add('open');}
+function closeModal(){cerrarCamara();$('#modalBg').classList.remove('open');}
+$('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+
+/* ================= UTILIDADES ================= */
+function herramientaPrestada(codigo){
+  for(const p of DB.prestamos) if(p.activo && p.items.some(i=>i.codigo===codigo&&!i.devuelto)) return p;
+  return null;
+}
+function evento(codigo,tipo,detalle){DB.eventos.push({codigo,tipo,detalle,fecha:ahora()});}
+const hoyISO=()=>new Date().toISOString().slice(0,10);
+function fISO(p){ // fecha ISO del préstamo (compatibilidad con datos previos)
+  if(p.fechaISO)return p.fechaISO;
+  const m=p.fecha&&p.fecha.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  return m?`${m[3]}-${m[2]}-${m[1]}`:hoyISO();
+}
+const esVencido=p=>p.activo&&fISO(p)<hoyISO();
+function empNombre(c){const e=DB.empleados.find(x=>x.codigo===c);return e?e.nombres+' '+e.apellidos:c;}
+function bc(el,val){try{JsBarcode(el,val,{format:'CODE128',height:50,fontSize:13,margin:4});}catch(e){}}
+
+/* ================= RENDER GENERAL ================= */
+function renderAll(){renderStats();renderEmpSel();renderCart();renderActivos();renderHerr();renderEmp();renderCasas();renderVeh();renderInvFiltros();renderDashboard();renderSup();renderArea();renderHoras();renderJSA();renderPlantillas();}
+function renderStats(){
+  const disp=DB.herramientas.filter(h=>h.estado==='buena'&&!herramientaPrestada(h.codigo)).length;
+  const pre=DB.herramientas.filter(h=>herramientaPrestada(h.codigo)).length;
+  $('#stDisp').textContent=disp;$('#stPrest').textContent=pre;
+  $('#stVenc').textContent=DB.prestamos.filter(esVencido).length;
+}
+function statCard(n,l,color){return `<div class="stat"><div class="n"${color?` style="color:${color}"`:''}>${n}</div><div class="l">${l}</div></div>`;}
+function renderDashboard(){
+  // Herramientas
+  const H=DB.herramientas;
+  const disp=H.filter(h=>h.estado==='buena'&&!herramientaPrestada(h.codigo)).length;
+  const prest=H.filter(h=>herramientaPrestada(h.codigo)).length;
+  const danada=H.filter(h=>h.estado==='dañada').length;
+  const repar=H.filter(h=>h.estado==='en_reparacion').length;
+  const desinc=H.filter(h=>h.estado==='desincorporada').length;
+  $('#dashHerr').innerHTML=
+    statCard(disp,'Disponibles','var(--ok)')+
+    statCard(prest,'Prestadas','#2b5cad')+
+    statCard(danada,'Dañadas','var(--bad)')+
+    statCard(repar,'En reparación','var(--warn)')+
+    statCard(desinc,'Desincorporadas','var(--gray)')+
+    statCard(H.length,'Total registradas');
+
+  // Casas
+  const casasLlenas=DB.casas.filter(c=>DB.empleados.filter(e=>e.casaId==c.id).length>=c.capacidad);
+  const casasConVac=DB.casas.filter(c=>DB.empleados.filter(e=>e.casaId==c.id).length<c.capacidad);
+  const cupoTotal=DB.casas.reduce((s,c)=>s+(+c.capacidad||0),0);
+  const ocupTotal=DB.empleados.filter(e=>e.casaId).length;
+  $('#dashCasas').innerHTML=
+    statCard(DB.casas.length,'Casas totales')+
+    statCard(casasLlenas.length,'Casas llenas','var(--bad)')+
+    statCard(casasConVac.length,'Con vacantes','var(--ok)')+
+    statCard((cupoTotal-ocupTotal),'Vacantes totales','var(--ok)');
+  $('#dashCasasList').innerHTML=casasConVac.length?`<div class="card"><h3 style="font-size:14px;color:var(--ink2)">Casas con cupo disponible</h3>
+    ${casasConVac.map(c=>{const occ=DB.empleados.filter(e=>e.casaId==c.id).length;
+      return `<div class="meta" style="margin-top:6px"><b>${c.nombre}</b> — ${c.capacidad-occ} vacante(s) de ${c.capacidad}</div>`;}).join('')}</div>`
+    :(DB.casas.length?'<div class="empty">Todas las casas están llenas.</div>':'<div class="empty">Sin casas registradas.</div>');
+
+  // Vehículos
+  const V=DB.vehiculos;
+  const conCond=V.filter(v=>v.conductor&&v.conductor.trim()).length;
+  const kmTotal=V.reduce((s,v)=>s+(parseFloat(v.km)||0),0);
+  $('#dashVeh').innerHTML=
+    statCard(V.length,'Vehículos totales')+
+    statCard(conCond,'Con conductor asignado','var(--ok)')+
+    statCard(V.length-conCond,'Sin conductor','var(--warn)')+
+    statCard(Math.round(kmTotal).toLocaleString('es'),'Km acumulados');
+
+  // Empleados y préstamos
+  const sinCasa=DB.empleados.filter(e=>!e.casaId).length;
+  const prestActivos=DB.prestamos.filter(p=>p.activo).length;
+  const vencidos=DB.prestamos.filter(esVencido).length;
+  $('#dashEmp').innerHTML=
+    statCard(DB.empleados.length,'Empleados totales')+
+    statCard(sinCasa,'Sin casa asignada','var(--warn)')+
+    statCard(prestActivos,'Préstamos activos','#2b5cad')+
+    statCard(vencidos,'Pendientes por entregar',vencidos?'var(--bad)':'var(--ok)');
+
+  // Horas-hombre por área
+  const hoy_=hoyISO();
+  if(!DB.areas.length){
+    $('#dashHoras').innerHTML='<div class="empty">Cree áreas de trabajo (hornos, líneas transportadoras) en Más → Áreas para ver sus horas aquí.</div>';
+  } else {
+    $('#dashHoras').innerHTML=`<div class="card">
+    <table class="inv"><tr><th>Área</th><th>Tipo</th><th>Horas hoy</th><th>Horas totales</th></tr>
+    ${DB.areas.map(ar=>{
+      const totH=DB.horas.filter(h=>h.areaId==ar.id).reduce((s,h)=>s+(+h.horas||0),0);
+      const hoyH=DB.horas.filter(h=>h.areaId==ar.id&&h.fecha===hoy_).reduce((s,h)=>s+(+h.horas||0),0);
+      return `<tr><td>${ar.nombre}</td><td>${ar.tipo}</td><td>${hoyH.toFixed(2)}</td><td><b>${totH.toFixed(2)}</b></td></tr>`;
+    }).join('')}
+    </table></div>`;
+  }
+}
+
+/* ================= ESCANEO CON CÁMARA ================= */
+let camStream=null, camLoop=null;
+async function abrirCamara(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return toast('Este navegador no permite usar la cámara aquí. Use un lector externo o escriba el código.');
+  openModal(`<h3>Escanear código</h3>
+  <div class="meta">Apunte la cámara al código de barras. Se detecta automáticamente.</div>
+  <video id="camVid" playsinline autoplay muted style="width:100%;border-radius:12px;margin-top:10px;background:#000;min-height:220px"></video>
+  <div id="camMsg" class="meta" style="margin-top:8px;text-align:center">Iniciando cámara…</div>
+  <button class="btn-s" style="width:100%;margin-top:10px" onclick="closeModal()">Cancelar</button>`);
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const vid=$('#camVid'); vid.srcObject=camStream; await vid.play();
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['code_128','ean_13','ean_8','code_39','qr_code']});
+      $('#camMsg').textContent='Buscando código…';
+      camLoop=setInterval(async()=>{
+        try{
+          const codes=await det.detect(vid);
+          if(codes.length){
+            const v=codes[0].rawValue.trim().toUpperCase();
+            cerrarCamara(); closeModal();
+            if(navigator.vibrate)navigator.vibrate(80);
+            procesarCodigo(v);
+          }
+        }catch(e){}
+      },300);
+    } else {
+      $('#camMsg').innerHTML='<b style="color:var(--bad)">Este navegador no incluye lector de códigos.</b><br>Abra la app en Chrome para Android, o use un lector externo.';
+    }
+  }catch(err){
+    $('#camMsg').innerHTML='<b style="color:var(--bad)">No se pudo acceder a la cámara.</b><br>Revise que dio permiso de cámara al navegador (Ajustes → Aplicaciones → Chrome → Permisos), o pruebe abriendo la app directamente en Chrome. Mientras tanto puede escribir el código manualmente.';
+  }
+}
+function cerrarCamara(){
+  if(camLoop){clearInterval(camLoop);camLoop=null;}
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+}
+
+/* ================= EMPLEADOS ================= */
+function openEmp(cod){
+  const e=cod?DB.empleados.find(x=>x.codigo===cod):null;
+  openModal(`
+  <h3>${e?'Editar empleado':'Nuevo empleado'}</h3>
+  ${e?`<div class="meta">Código: <b>${e.codigo}</b></div><svg class="bc" id="mbc"></svg>
+  <div class="row" style="margin-top:6px"><button class="btn-s btn-sm grow" onclick="printEtiqueta('${e.codigo}','${(e.nombres+' '+e.apellidos).replace(/'/g,"\\'")}')">Imprimir etiqueta</button></div>`:''}
+  <label>Nombres</label><input id="fN" value="${e?e.nombres:''}">
+  <label>Apellidos</label><input id="fA" value="${e?e.apellidos:''}">
+  <label>Departamento</label><input id="fD" value="${e?e.depto:''}">
+  <label>Fecha de nacimiento (DD/MM/AAAA)</label>
+  <input id="fF" inputmode="numeric" placeholder="Ej: 15/03/1965" maxlength="10" value="${e&&e.fnac?e.fnac.split('-').reverse().join('/'):''}" oninput="autoFecha(this)">
+  <label>Grupo sanguíneo</label>
+  <select id="fS">${['','O+','O-','A+','A-','B+','B-','AB+','AB-'].map(g=>`<option ${e&&e.sangre===g?'selected':''}>${g}</option>`).join('')}</select>
+  <label>Contacto de emergencia · nombre</label><input id="fCN" value="${e?e.ceNombre:''}">
+  <label>Contacto de emergencia · teléfono</label><input id="fCT" type="tel" value="${e?e.ceTel:''}">
+  <label>Casa asignada</label>
+  <select id="fCasa"><option value="">Sin asignar</option>${DB.casas.map(c=>`<option value="${c.id}" ${e&&e.casaId==c.id?'selected':''}>${c.nombre} (${DB.empleados.filter(x=>x.casaId==c.id).length}/${c.capacidad})</option>`).join('')}</select>
+  <label>Supervisor</label>
+  <select id="fSup"><option value="">Sin asignar</option>${DB.supervisores.map(s=>`<option value="${s.codigo}" ${e&&e.supervisorCod===s.codigo?'selected':''}>${s.nombre} ${s.apellido}${s.depto?' · '+s.depto:''}</option>`).join('')}</select>
+  <label>Área de trabajo</label>
+  <select id="fArea"><option value="">Sin asignar</option>${DB.areas.map(ar=>`<option value="${ar.id}" ${e&&e.areaId==ar.id?'selected':''}>${ar.nombre}${ar.tipo?' ('+ar.tipo+')':''}</option>`).join('')}</select>
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveEmp(${e?`'${e.codigo}'`:'null'})">Guardar</button></div>
+  ${e?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delEmp('${e.codigo}')">Eliminar empleado</button></div>
+  <h3 style="margin-top:18px;font-size:14px;color:var(--ink2)">Historial de casas</h3>
+  <div style="margin-top:6px">${(()=>{const h=DB.histCasas.filter(m=>m.empleado===e.codigo).slice().reverse();
+    return h.length?h.map(m=>`<div class="hist-item"><b>${m.tipo}</b> — ${m.detalle}<div class="d">${m.fecha}</div></div>`).join(''):'<div class="empty" style="padding:10px">Sin movimientos registrados.</div>';})()}</div>`:''}`);
+  if(e) bc($('#mbc'),e.codigo);
+}
+function autoFecha(inp){ // escribe 15031965 → 15/03/1965 automáticamente
+  let v=inp.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>4) v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2);
+  inp.value=v;
+}
+function fechaAISO(txt){ // "15/03/1965" → "1965-03-15" | null si vacía | false si inválida
+  txt=txt.trim();
+  if(!txt) return null;
+  const m=txt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(!m) return false;
+  const d=+m[1],mo=+m[2],a=+m[3];
+  if(d<1||d>31||mo<1||mo>12||a<1900||a>new Date().getFullYear()) return false;
+  return `${a}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+async function saveEmp(cod){
+  const n=$('#fN').value.trim(),a=$('#fA').value.trim();
+  if(!n||!a) return toast('Nombres y apellidos son obligatorios');
+  const fn=fechaAISO($('#fF').value);
+  if(fn===false) return toast('Fecha inválida. Use el formato DD/MM/AAAA');
+  const casaId=$('#fCasa').value||'';
+  if(casaId){
+    const c=DB.casas.find(x=>x.id==casaId);
+    const ocup=DB.empleados.filter(x=>x.casaId==casaId&&x.codigo!==cod).length;
+    if(ocup>=c.capacidad) return toast('La casa "'+c.nombre+'" está llena ('+c.capacidad+')');
+  }
+  const datos={nombres:n,apellidos:a,depto:$('#fD').value.trim(),fnac:fn||'',sangre:$('#fS').value,ceNombre:$('#fCN').value.trim(),ceTel:$('#fCT').value.trim(),casaId,supervisorCod:$('#fSup').value||'',areaId:$('#fArea').value||''};
+  const empPrevio=cod?DB.empleados.find(x=>x.codigo===cod):null;
+  const casaAnteriorId=empPrevio?(empPrevio.casaId||''):'';
+  if(cod){Object.assign(empPrevio,datos);}
+  else{datos.codigo='EMP'+String(DB.seq.emp++).padStart(3,'0');DB.empleados.push(datos);}
+  const nombreCompleto=n+' '+a;
+  const empCodigoFinal=cod||datos.codigo;
+  if(casaAnteriorId!==casaId){
+    registrarMovCasa(empCodigoFinal,nombreCompleto,casaAnteriorId,casaId);
+  }
+  await guardar();closeModal();renderAll();toast('Empleado guardado');
+}
+function nombreCasa(id){const c=DB.casas.find(x=>x.id==id);return c?c.nombre:null;}
+function registrarMovCasa(empCodigo,empNombreTxt,casaAnteriorId,casaNuevaId){
+  const anteriorNom=casaAnteriorId?nombreCasa(casaAnteriorId):null;
+  const nuevaNom=casaNuevaId?nombreCasa(casaNuevaId):null;
+  let tipo,detalle;
+  if(!anteriorNom&&nuevaNom){tipo='Asignación';detalle=empNombreTxt+' fue asignado a "'+nuevaNom+'"';}
+  else if(anteriorNom&&nuevaNom){tipo='Cambio de casa';detalle=empNombreTxt+' pasó de "'+anteriorNom+'" a "'+nuevaNom+'"';}
+  else if(anteriorNom&&!nuevaNom){tipo='Salida';detalle=empNombreTxt+' fue removido de "'+anteriorNom+'"';}
+  else return;
+  DB.histCasas.push({fecha:ahora(),empleado:empCodigo,casaAnteriorId:casaAnteriorId||'',casaNuevaId:casaNuevaId||'',tipo,detalle});
+}
+async function delEmp(cod){
+  if(herramientaPrestadaPorEmp(cod)) return toast('Tiene herramientas prestadas sin devolver');
+  if(!confirm('¿Eliminar este empleado?'))return;
+  DB.empleados=DB.empleados.filter(x=>x.codigo!==cod);
+  await guardar();closeModal();renderAll();
+}
+function herramientaPrestadaPorEmp(cod){return DB.prestamos.some(p=>p.activo&&p.empleado===cod);}
+function renderEmp(){
+  const q=($('#eBuscar').value||'').toLowerCase();
+  const list=DB.empleados.filter(e=>(e.codigo+' '+e.nombres+' '+e.apellidos+' '+e.depto).toLowerCase().includes(q));
+  $('#eLista').innerHTML=list.length?list.map(e=>`
+    <div class="card" onclick="openEmp('${e.codigo}')">
+      <div class="row"><h3 class="grow">${e.nombres} ${e.apellidos}</h3><span class="badge" style="background:#e6ebf0;color:var(--ink2)">${e.codigo}</span></div>
+      <div class="meta">${e.depto||'Sin departamento'}${e.sangre?' · 🩸 '+e.sangre:''}${e.fnac?' · Nac. '+e.fnac.split('-').reverse().join('/'):''}
+      ${e.ceNombre?'<br>Emergencia: <b>'+e.ceNombre+'</b> '+e.ceTel:''}
+      ${e.casaId?'<br>Casa: <b>'+(DB.casas.find(c=>c.id==e.casaId)||{}).nombre+'</b>':''}
+      ${e.supervisorCod?'<br>Supervisor: <b>'+(()=>{const s=DB.supervisores.find(x=>x.codigo===e.supervisorCod);return s?s.nombre+' '+s.apellido:'';})()+'</b>':''}
+      ${e.areaId?'<br>Área: <b>'+(()=>{const ar=DB.areas.find(x=>x.id==e.areaId);return ar?ar.nombre:'';})()+'</b>':''}</div>
+    </div>`).join(''):'<div class="empty">Sin empleados registrados.<br>Use el botón + para agregar.</div>';
+}
+$('#eBuscar').addEventListener('input',renderEmp);
+
+/* ================= HERRAMIENTAS ================= */
+let hFiltro='todas';
+function openHerr(cod){
+  const h=cod?DB.herramientas.find(x=>x.codigo===cod):null;
+  openModal(`
+  <h3>${h?'Editar herramienta':'Nueva herramienta'}</h3>
+  ${h?`<svg class="bc" id="mbc"></svg>
+  <div class="row" style="margin-top:6px">
+    <button class="btn-s btn-sm grow" onclick="printEtiqueta('${h.codigo}','${h.descripcion.replace(/'/g,"\\'")}')">Imprimir etiqueta</button>
+    <button class="btn-s btn-sm grow" onclick="verHistorial('${h.codigo}')">Ver histórico</button>
+  </div>`:''}
+  <label>Código interno (único)</label><input id="fC" value="${h?h.codigo:''}" ${h?'disabled':''} placeholder="Ej: H-0001" style="text-transform:uppercase">
+  <label>Descripción</label><input id="fDe" value="${h?h.descripcion:''}" placeholder="Ej: Taladro percutor 1/2''">
+  <label>Ubicación</label><input id="fU" value="${h?h.ubicacion:''}" placeholder="Ej: Estante A-3">
+  <label>Responsable</label><input id="fR" value="${h?h.responsable:''}">
+  <label>Estado</label>
+  <select id="fE">${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}" ${h&&h.estado===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label>Costo</label><input id="fCo" type="number" step="0.01" inputmode="decimal" value="${h?h.costo:''}">
+  <label>Factura Nº</label><input id="fFa" value="${h?h.factura:''}">
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveHerr(${h?`'${h.codigo}'`:'null'})">Guardar</button></div>
+  ${h?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delHerr('${h.codigo}')">Eliminar herramienta</button></div>`:''}`);
+  if(h) bc($('#mbc'),h.codigo);
+}
+async function saveHerr(cod){
+  const c=(cod||$('#fC').value.trim().toUpperCase());
+  const de=$('#fDe').value.trim();
+  if(!c||!de) return toast('Código y descripción son obligatorios');
+  if(!cod && DB.herramientas.some(x=>x.codigo===c)) return toast('Ese código interno ya existe');
+  if(!cod && /^EMP\d+$/i.test(c)) return toast('Los códigos EMP### están reservados para empleados');
+  const datos={descripcion:de,ubicacion:$('#fU').value.trim(),responsable:$('#fR').value.trim(),estado:$('#fE').value,costo:$('#fCo').value,factura:$('#fFa').value.trim()};
+  if(cod){
+    const h=DB.herramientas.find(x=>x.codigo===cod);
+    if(h.estado!==datos.estado) evento(cod,'Cambio de estado',ESTADOS[h.estado]+' → '+ESTADOS[datos.estado]);
+    Object.assign(h,datos);
+  } else {
+    DB.herramientas.push({codigo:c,...datos});
+    evento(c,'Alta','Registrada en el sistema · '+ESTADOS[datos.estado]);
+  }
+  await guardar();closeModal();renderAll();toast('Herramienta guardada');
+}
+async function delHerr(cod){
+  if(herramientaPrestada(cod)) return toast('Está prestada; regístrela devuelta primero');
+  if(!confirm('¿Eliminar esta herramienta? Se conservará su histórico.'))return;
+  DB.herramientas=DB.herramientas.filter(x=>x.codigo!==cod);
+  evento(cod,'Baja','Eliminada del sistema');
+  await guardar();closeModal();renderAll();
+}
+function renderHerr(){
+  const q=($('#hBuscar').value||'').toLowerCase();
+  let list=DB.herramientas.filter(h=>(h.codigo+' '+h.descripcion+' '+h.ubicacion+' '+h.responsable).toLowerCase().includes(q));
+  if(hFiltro==='disponibles') list=list.filter(h=>h.estado==='buena'&&!herramientaPrestada(h.codigo));
+  else if(hFiltro==='prestadas') list=list.filter(h=>herramientaPrestada(h.codigo));
+  else if(hFiltro!=='todas') list=list.filter(h=>h.estado===hFiltro);
+  $('#hLista').innerHTML=list.length?list.map(h=>{
+    const p=herramientaPrestada(h.codigo);
+    return `<div class="card" onclick="openHerr('${h.codigo}')">
+      <div class="row"><h3 class="grow">${h.descripcion}</h3>
+        ${p?'<span class="badge b-prestada">Prestada</span>':''}<span class="badge b-${h.estado}">${ESTADOS[h.estado]}</span></div>
+      <div class="meta"><b>${h.codigo}</b>${h.ubicacion?' · '+h.ubicacion:''}${h.responsable?' · Resp: '+h.responsable:''}
+      ${p?'<br>En poder de <b>'+empNombre(p.empleado)+'</b> desde '+p.fecha+(esVencido(p)?' · <b style="color:var(--bad)">pendiente por entregar</b>':''):''}</div>
+    </div>`;}).join(''):'<div class="empty">Sin herramientas para este filtro.</div>';
+}
+$('#hBuscar').addEventListener('input',renderHerr);
+$('#hFiltros').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  hFiltro=e.target.dataset.f;
+  $$('#hFiltros button').forEach(b=>b.classList.toggle('on',b===e.target));
+  renderHerr();
+});
+function verHistorial(cod){
+  const evs=DB.eventos.filter(e=>e.codigo===cod).slice().reverse();
+  const h=DB.herramientas.find(x=>x.codigo===cod);
+  openModal(`<h3>Histórico · ${cod}</h3><div class="meta">${h?h.descripcion:''}</div>
+  <div style="margin-top:10px">${evs.length?evs.map(e=>`<div class="hist-item"><b>${e.tipo}</b> — ${e.detalle}<div class="d">${e.fecha}</div></div>`).join(''):'<div class="empty">Sin movimientos registrados.</div>'}</div>`);
+}
+
+/* ================= PRÉSTAMO (ESCÁNER Y CARRITO) ================= */
+let pEmpleado=null, pCarrito=[];
+$('#scanInput').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  agregarCodigoManual();
+});
+function agregarCodigoManual(){
+  const input=$('#scanInput');
+  const v=input.value.trim().toUpperCase();
+  input.value='';
+  if(!v) return toast('Escriba o escanee un código primero');
+  procesarCodigo(v);
+  input.focus();
+}
+function procesarCodigo(v){
+  const emp=DB.empleados.find(x=>x.codigo.toUpperCase()===v);
+  if(emp){pEmpleado=emp.codigo;renderEmpSel();renderCart();toast('Empleado: '+emp.nombres+' '+emp.apellidos);return;}
+  const h=DB.herramientas.find(x=>x.codigo.toUpperCase()===v);
+  if(!h) return toast('Código no encontrado: '+v);
+  const p=herramientaPrestada(h.codigo);
+  if(p) return toast('Ya está prestada a '+empNombre(p.empleado));
+  if(h.estado!=='buena') return toast('No se puede prestar: estado "'+ESTADOS[h.estado]+'"');
+  if(pCarrito.includes(h.codigo)) return toast('Ya está en la lista');
+  pCarrito.push(h.codigo);renderCart();
+}
+function renderEmpSel(){
+  const sel=$('#pEmpSel');
+  sel.innerHTML='<option value="">— Seleccionar empleado manualmente —</option>'+
+    DB.empleados.map(e=>`<option value="${e.codigo}" ${pEmpleado===e.codigo?'selected':''}>${e.codigo} · ${e.nombres} ${e.apellidos}</option>`).join('');
+  const e=DB.empleados.find(x=>x.codigo===pEmpleado);
+  $('#pEmp').innerHTML=e?`<div style="text-align:left"><b style="font-size:16px">${e.nombres} ${e.apellidos}</b><div class="meta">${e.codigo} · ${e.depto||''}</div></div>`:'Escanee o seleccione un empleado';
+}
+$('#pEmpSel').addEventListener('change',e=>{pEmpleado=e.target.value||null;renderEmpSel();});
+function renderCart(){
+  $('#pCart').innerHTML=pCarrito.length?pCarrito.map(c=>{
+    const h=DB.herramientas.find(x=>x.codigo===c);
+    return `<div class="cart-item"><div><b>${h.descripcion}</b><div class="meta">${c}</div></div>
+    <button class="btn-d btn-sm" onclick="quitarCart('${c}')">Quitar</button></div>`;}).join('')
+    :'<div class="empty" style="padding:14px">Sin herramientas agregadas</div>';
+}
+function quitarCart(c){pCarrito=pCarrito.filter(x=>x!==c);renderCart();}
+$('#btnPrestar').addEventListener('click',async()=>{
+  if(!pEmpleado) return toast('Seleccione el empleado solicitante');
+  if(!pCarrito.length) return toast('Agregue al menos una herramienta');
+  const p={id:'P'+String(DB.seq.prest++).padStart(4,'0'),empleado:pEmpleado,fecha:ahora(),fechaISO:hoyISO(),activo:true,
+    items:pCarrito.map(c=>({codigo:c,devuelto:false}))};
+  DB.prestamos.push(p);
+  pCarrito.forEach(c=>evento(c,'Préstamo','Prestada a '+empNombre(pEmpleado)+' · Vale '+p.id));
+  await guardar();
+  const vale=p; pEmpleado=null; pCarrito=[];
+  renderAll(); toast('Préstamo registrado, enviando a la impresora…');
+  enviarImpresora(pdfValeTermico(vale),'Vale-'+vale.id+'.pdf');
+});
+
+/* ================= DEVOLUCIONES ================= */
+function cardPrestamo(p){
+  const pend=p.items.filter(i=>!i.devuelto);
+  const venc=esVencido(p);
+  return `<div class="card ${venc?'vencido':''}"><div class="row"><h3 class="grow">${empNombre(p.empleado)}</h3>
+      ${venc?'<span class="badge b-dañada">Pendiente por entregar</span>':''}
+      <span class="badge" style="background:#e6ebf0;color:var(--ink2)">${p.id}</span></div>
+      <div class="meta">${venc?'<b style="color:var(--bad)">Préstamo solicitado inicialmente el '+p.fecha+'</b> · debía devolverse el mismo día':'Hoy '+p.fecha} · ${pend.length} pendiente(s)</div>
+      ${pend.map(i=>{const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{descripcion:i.codigo};
+        return `<div class="cart-item"><div><b>${h.descripcion}</b><div class="meta">${i.codigo}</div></div>
+        <button class="btn-s btn-sm" onclick="devolver('${p.id}','${i.codigo}')">Devolver</button></div>`;}).join('')}
+      <button class="btn-s btn-sm" style="margin-top:8px;width:100%" onclick="opcionesVale('${p.id}')">Vale · imprimir o compartir</button>
+    </div>`;
+}
+function renderActivos(){
+  const act=DB.prestamos.filter(p=>p.activo);
+  const vencidos=act.filter(esVencido).sort((a,b)=>fISO(a)<fISO(b)?-1:1);
+  const deHoy=act.filter(p=>!esVencido(p)).slice().reverse();
+  let html='';
+  if(vencidos.length) html+='<h2 class="sec" style="color:var(--bad)">⚠ Pendientes por entregar de días anteriores</h2>'+vencidos.map(cardPrestamo).join('');
+  if(deHoy.length) html+=(vencidos.length?'<h2 class="sec">Préstamos de hoy</h2>':'')+deHoy.map(cardPrestamo).join('');
+  $('#pActivos').innerHTML=html||'<div class="empty">No hay préstamos activos.</div>';
+}
+function devolver(pid,codigo){
+  const h=DB.herramientas.find(x=>x.codigo===codigo);
+  openModal(`<h3>Devolución</h3><div class="meta">${h?h.descripcion:''} · <b>${codigo}</b></div>
+  <label>¿En qué estado regresa?</label>
+  <select id="devEst"><option value="buena">Buena</option><option value="dañada">Dañada</option><option value="en_reparacion">Pasa a reparación</option></select>
+  <div style="margin-top:16px"><button class="btn-p" onclick="confDevolver('${pid}','${codigo}')">Confirmar devolución</button></div>`);
+}
+async function confDevolver(pid,codigo){
+  const est=$('#devEst').value;
+  const p=DB.prestamos.find(x=>x.id===pid);
+  const it=p.items.find(i=>i.codigo===codigo);
+  it.devuelto=true; it.fechaDev=ahora();
+  const h=DB.herramientas.find(x=>x.codigo===codigo);
+  if(h&&h.estado!==est){evento(codigo,'Cambio de estado',ESTADOS[h.estado]+' → '+ESTADOS[est]+' (al devolver)');h.estado=est;}
+  const tarde=fISO(p)<hoyISO();
+  evento(codigo,'Devolución','Devuelta por '+empNombre(p.empleado)+' · Vale '+pid+(tarde?' · FUERA DE PLAZO (préstamo del '+p.fecha+')':''));
+  if(p.items.every(i=>i.devuelto)) p.activo=false;
+  await guardar();closeModal();renderAll();toast('Devolución registrada');
+  enviarImpresora(pdfDevolucionTermico(p,codigo,est),'Devolucion-'+codigo+'-'+hoyISO()+'.pdf');
+}
+
+/* ================= CASAS ================= */
+function openCasa(id){
+  const c=id?DB.casas.find(x=>x.id==id):null;
+  const hist=c?DB.histCasas.filter(m=>m.casaAnteriorId==id||m.casaNuevaId==id).slice().reverse():[];
+  openModal(`<h3>${c?'Editar casa':'Nueva casa'}</h3>
+  <label>Nombre / identificación</label><input id="fCN2" value="${c?c.nombre:''}" placeholder="Ej: Casa Nº 1">
+  <label>Capacidad de empleados</label><input id="fCC" type="number" inputmode="numeric" value="${c?c.capacidad:''}">
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveCasa(${c?c.id:'null'})">Guardar</button></div>
+  ${c?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delCasa(${c.id})">Eliminar casa</button></div>
+  <h3 style="margin-top:18px;font-size:14px;color:var(--ink2)">Movimientos de esta casa</h3>
+  <div style="margin-top:6px">${hist.length?hist.map(m=>`<div class="hist-item"><b>${m.tipo}</b> — ${m.detalle}<div class="d">${m.fecha}</div></div>`).join(''):'<div class="empty" style="padding:10px">Sin movimientos registrados.</div>'}</div>`:''}`);
+}
+async function saveCasa(id){
+  const n=$('#fCN2').value.trim(),cap=parseInt($('#fCC').value);
+  if(!n||!cap||cap<1) return toast('Nombre y capacidad válida son obligatorios');
+  if(id){const c=DB.casas.find(x=>x.id==id);
+    if(DB.empleados.filter(e=>e.casaId==id).length>cap) return toast('Hay más empleados asignados que la nueva capacidad');
+    c.nombre=n;c.capacidad=cap;}
+  else DB.casas.push({id:Date.now(),nombre:n,capacidad:cap});
+  await guardar();closeModal();renderAll();
+}
+async function delCasa(id){
+  if(!confirm('¿Eliminar esta casa?'))return;
+  DB.empleados.forEach(e=>{
+    if(e.casaId==id){
+      registrarMovCasa(e.codigo,e.nombres+' '+e.apellidos,id,'');
+      e.casaId='';
+    }
+  });
+  DB.casas=DB.casas.filter(x=>x.id!=id);
+  await guardar();closeModal();renderAll();
+}
+function renderCasas(){
+  $('#cLista').innerHTML=DB.casas.length?DB.casas.map(c=>{
+    const occ=DB.empleados.filter(e=>e.casaId==c.id);
+    return `<div class="card" onclick="openCasa(${c.id})">
+      <div class="row"><h3 class="grow">${c.nombre}</h3>
+      <span class="badge" style="background:${occ.length>=c.capacidad?'#fdecea;color:var(--bad)':'#e3f6ec;color:var(--ok)'}">${occ.length} / ${c.capacidad}</span></div>
+      <div class="meta">${occ.length?occ.map(e=>e.nombres+' '+e.apellidos).join(', '):'Sin empleados asignados'}</div></div>`;}).join('')
+    :'<div class="empty">Sin casas registradas.</div>';
+}
+
+/* ================= SUPERVISORES ================= */
+function openSup(cod){
+  const s=cod?DB.supervisores.find(x=>x.codigo===cod):null;
+  openModal(`<h3>${s?'Editar supervisor':'Nuevo supervisor'}</h3>
+  ${s?`<div class="meta">Código: <b>${s.codigo}</b></div>`:''}
+  <label>Nombre</label><input id="sN" value="${s?s.nombre:''}">
+  <label>Apellido</label><input id="sA" value="${s?s.apellido:''}">
+  <label>Departamento</label><input id="sD" value="${s?s.depto:''}">
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveSup(${s?`'${s.codigo}'`:'null'})">Guardar</button></div>
+  ${s?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delSup('${s.codigo}')">Eliminar supervisor</button></div>
+  <h3 style="margin-top:18px;font-size:14px;color:var(--ink2)">Equipo a su cargo</h3>
+  <div style="margin-top:6px">${(()=>{const eq=DB.empleados.filter(e=>e.supervisorCod===s.codigo);
+    return eq.length?eq.map(e=>`<div class="meta" style="margin-top:4px"><b>${e.nombres} ${e.apellidos}</b> · ${e.codigo}${e.areaId?' · '+(DB.areas.find(a=>a.id==e.areaId)||{}).nombre:''}</div>`).join(''):'<div class="empty" style="padding:10px">Sin empleados asignados a este supervisor.</div>';})()}</div>`:''}`);
+}
+async function saveSup(cod){
+  const n=$('#sN').value.trim(),a=$('#sA').value.trim();
+  if(!n||!a) return toast('Nombre y apellido son obligatorios');
+  const datos={nombre:n,apellido:a,depto:$('#sD').value.trim()};
+  if(cod){Object.assign(DB.supervisores.find(x=>x.codigo===cod),datos);}
+  else{datos.codigo='SUP'+String(DB.seq.sup++).padStart(3,'0');DB.supervisores.push(datos);}
+  await guardar();closeModal();renderAll();toast('Supervisor guardado');
+}
+async function delSup(cod){
+  if(DB.empleados.some(e=>e.supervisorCod===cod)) return toast('Este supervisor tiene empleados asignados; reasígnelos primero');
+  if(!confirm('¿Eliminar este supervisor?'))return;
+  DB.supervisores=DB.supervisores.filter(x=>x.codigo!==cod);
+  await guardar();closeModal();renderAll();
+}
+function renderSup(){
+  const el=$('#supLista'); if(!el)return;
+  el.innerHTML=DB.supervisores.length?DB.supervisores.map(s=>{
+    const eq=DB.empleados.filter(e=>e.supervisorCod===s.codigo);
+    return `<div class="card" onclick="openSup('${s.codigo}')">
+      <div class="row"><h3 class="grow">${s.nombre} ${s.apellido}</h3><span class="badge" style="background:#e6ebf0;color:var(--ink2)">${s.codigo}</span></div>
+      <div class="meta">${s.depto||'Sin departamento'} · ${eq.length} empleado(s) a su cargo</div></div>`;}).join('')
+    :'<div class="empty">Sin supervisores registrados.<br>Use el botón + para agregar.</div>';
+}
+
+/* ================= ÁREAS DE TRABAJO (HORNOS / LÍNEAS) ================= */
+function openArea(id){
+  const ar=id?DB.areas.find(x=>x.id==id):null;
+  openModal(`<h3>${ar?'Editar área':'Nueva área de trabajo'}</h3>
+  <label>Nombre</label><input id="arN" value="${ar?ar.nombre:''}" placeholder="Ej: Horno Nº 2">
+  <label>Tipo</label>
+  <select id="arT">${['Horno','Línea transportadora','Otro'].map(t=>`<option ${ar&&ar.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveArea(${ar?ar.id:'null'})">Guardar</button></div>
+  ${ar?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delArea(${ar.id})">Eliminar área</button></div>
+  <h3 style="margin-top:18px;font-size:14px;color:var(--ink2)">Empleados asignados</h3>
+  <div style="margin-top:6px">${(()=>{const eq=DB.empleados.filter(e=>e.areaId==ar.id);
+    return eq.length?eq.map(e=>`<div class="meta" style="margin-top:4px"><b>${e.nombres} ${e.apellidos}</b> · ${e.codigo}</div>`).join(''):'<div class="empty" style="padding:10px">Sin empleados asignados a esta área.</div>';})()}</div>`:''}`);
+}
+async function saveArea(id){
+  const n=$('#arN').value.trim();
+  if(!n) return toast('El nombre es obligatorio');
+  const datos={nombre:n,tipo:$('#arT').value};
+  if(id)Object.assign(DB.areas.find(x=>x.id==id),datos);
+  else DB.areas.push({id:Date.now(),...datos});
+  await guardar();closeModal();renderAll();toast('Área guardada');
+}
+async function delArea(id){
+  if(DB.empleados.some(e=>e.areaId==id)) return toast('Hay empleados asignados a esta área; reasígnelos primero');
+  if(!confirm('¿Eliminar esta área de trabajo?'))return;
+  DB.areas=DB.areas.filter(x=>x.id!=id);
+  await guardar();closeModal();renderAll();
+}
+function renderArea(){
+  const el=$('#areaLista'); if(!el)return;
+  el.innerHTML=DB.areas.length?DB.areas.map(ar=>{
+    const eq=DB.empleados.filter(e=>e.areaId==ar.id);
+    const horasArea=DB.horas.filter(h=>h.areaId==ar.id).reduce((s,h)=>s+(+h.horas||0),0);
+    return `<div class="card" onclick="openArea(${ar.id})">
+      <div class="row"><h3 class="grow">${ar.nombre}</h3><span class="badge" style="background:#e6ebf0;color:var(--ink2)">${ar.tipo}</span></div>
+      <div class="meta">${eq.length} empleado(s) asignado(s) · ${horasArea.toFixed(2)} horas-hombre acumuladas</div></div>`;}).join('')
+    :'<div class="empty">Sin áreas registradas.<br>Use el botón + para agregar (ej. hornos, líneas transportadoras).</div>';
+}
+
+/* ================= VEHÍCULOS ================= */
+function openVeh(id){
+  const v=id?DB.vehiculos.find(x=>x.id==id):null;
+  openModal(`<h3>${v?'Editar vehículo':'Nuevo vehículo'}</h3>
+  <label>Identificación / placa</label><input id="fVI" value="${v?v.nombre:''}" placeholder="Ej: Camioneta AB-123-CD">
+  <label>Conductor oficial</label><input id="fVC" value="${v?v.conductor:''}">
+  <label>Capacidad de pasajeros</label><input id="fVP" type="number" inputmode="numeric" value="${v?v.capacidad:''}">
+  <label>Kilometraje actual</label><input id="fVK" type="number" inputmode="numeric" value="${v?v.km:''}">
+  <div style="margin-top:16px"><button class="btn-p" onclick="saveVeh(${v?v.id:'null'})">Guardar</button></div>
+  ${v?`<label style="margin-top:18px">Registrar mantenimiento</label>
+  <input id="fVM" placeholder="Ej: Cambio de aceite y filtros">
+  <button class="btn-s" style="width:100%;margin-top:8px" onclick="addMant(${v.id})">Agregar mantenimiento</button>
+  <div style="margin-top:10px">${(v.mants||[]).slice().reverse().map(m=>`<div class="hist-item"><b>${m.detalle}</b><div class="d">${m.fecha} · ${m.km} km</div></div>`).join('')||'<div class="empty" style="padding:10px">Sin mantenimientos.</div>'}</div>
+  <div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delVeh(${v.id})">Eliminar vehículo</button></div>`:''}`);
+}
+async function saveVeh(id){
+  const n=$('#fVI').value.trim();
+  if(!n) return toast('La identificación es obligatoria');
+  const d={nombre:n,conductor:$('#fVC').value.trim(),capacidad:$('#fVP').value,km:$('#fVK').value};
+  if(id)Object.assign(DB.vehiculos.find(x=>x.id==id),d);
+  else DB.vehiculos.push({id:Date.now(),mants:[],...d});
+  await guardar();closeModal();renderAll();
+}
+async function addMant(id){
+  const det=$('#fVM').value.trim();
+  if(!det) return toast('Describa el mantenimiento');
+  const v=DB.vehiculos.find(x=>x.id==id);
+  v.km=$('#fVK').value||v.km;
+  (v.mants=v.mants||[]).push({detalle:det,fecha:hoy(),km:v.km});
+  await guardar();openVeh(id);toast('Mantenimiento registrado');
+}
+async function delVeh(id){
+  if(!confirm('¿Eliminar este vehículo?'))return;
+  DB.vehiculos=DB.vehiculos.filter(x=>x.id!=id);
+  await guardar();closeModal();renderAll();
+}
+function renderVeh(){
+  $('#vLista').innerHTML=DB.vehiculos.length?DB.vehiculos.map(v=>`
+    <div class="card" onclick="openVeh(${v.id})">
+      <h3>${v.nombre}</h3>
+      <div class="meta">Conductor: <b>${v.conductor||'—'}</b> · ${v.capacidad||'?'} pasajeros · ${v.km||0} km
+      <br>${(v.mants&&v.mants.length)?'Último mant.: '+v.mants[v.mants.length-1].detalle+' ('+v.mants[v.mants.length-1].fecha+')':'Sin mantenimientos registrados'}</div>
+    </div>`).join(''):'<div class="empty">Sin vehículos registrados.</div>';
+}
+
+/* ================= HORAS-HOMBRE (FICHAJE + MANUAL) ================= */
+function selectsEmpleadosAreas(){
+  const optE='<option value="">— Seleccionar empleado —</option>'+DB.empleados.map(e=>`<option value="${e.codigo}">${e.codigo} · ${e.nombres} ${e.apellidos}</option>`).join('');
+  const optA='<option value="">— Seleccionar área —</option>'+DB.areas.map(a=>`<option value="${a.id}">${a.nombre} (${a.tipo})</option>`).join('');
+  ['hoEmp','hmEmp'].forEach(id=>{const el=$('#'+id);if(el){const v=el.value;el.innerHTML=optE;el.value=v;}});
+  ['hoArea','hmArea'].forEach(id=>{const el=$('#'+id);if(el){const v=el.value;el.innerHTML=optA;el.value=v;}});
+}
+async function marcarEntrada(){
+  const emp=$('#hoEmp').value, areaId=$('#hoArea').value;
+  if(!emp) return toast('Seleccione el empleado');
+  if(!areaId) return toast('Seleccione el área de trabajo');
+  if(!DB.areas.length) return toast('Primero cree un área de trabajo en Más → Áreas');
+  if(DB.turnosActivos.some(t=>t.empleado===emp)) return toast('Este empleado ya tiene una entrada marcada sin salida');
+  DB.turnosActivos.push({empleado:emp,areaId,entradaTS:Date.now(),entradaTxt:ahora()});
+  await guardar();renderAll();toast('Entrada marcada: '+ahora());
+}
+async function marcarSalida(idx){
+  const t=DB.turnosActivos[idx]; if(!t)return;
+  const horas=Math.round(((Date.now()-t.entradaTS)/3600000)*100)/100;
+  DB.horas.push({id:'H'+Date.now(),empleado:t.empleado,areaId:t.areaId,fecha:hoyISO(),horas,modo:'checador',entrada:t.entradaTxt,salida:ahora()});
+  DB.turnosActivos.splice(idx,1);
+  await guardar();renderAll();toast('Salida marcada · '+horas+' h registradas');
+}
+async function registrarHorasManual(){
+  const emp=$('#hmEmp').value, areaId=$('#hmArea').value, horas=parseFloat($('#hmHoras').value);
+  if(!emp) return toast('Seleccione el empleado');
+  if(!areaId) return toast('Seleccione el área de trabajo');
+  if(!horas||horas<=0) return toast('Indique una cantidad de horas válida');
+  const fISOm=fechaAISO($('#hmFecha').value);
+  if(fISOm===false) return toast('Fecha inválida. Use el formato DD/MM/AAAA');
+  DB.horas.push({id:'H'+Date.now(),empleado:emp,areaId,fecha:fISOm||hoyISO(),horas,modo:'manual',nota:$('#hmNota').value.trim()});
+  await guardar();
+  $('#hmHoras').value='';$('#hmNota').value='';$('#hmFecha').value='';
+  renderAll();toast('Horas registradas');
+}
+function renderHoras(){
+  selectsEmpleadosAreas();
+  $('#hoActivos').innerHTML=DB.turnosActivos.length?DB.turnosActivos.map((t,i)=>{
+    const ar=DB.areas.find(x=>x.id==t.areaId)||{};
+    return `<div class="card"><div class="row"><h3 class="grow">${empNombre(t.empleado)}</h3>
+      <span class="badge b-prestada">En curso</span></div>
+      <div class="meta">Área: <b>${ar.nombre||'—'}</b> · Entrada: ${t.entradaTxt}</div>
+      <button class="btn-s btn-sm" style="margin-top:8px;width:100%" onclick="marcarSalida(${i})">⏹ Marcar salida</button></div>`;}).join('')
+    :'<div class="empty">Nadie tiene una entrada marcada en este momento.</div>';
+  const recientes=DB.horas.slice().reverse().slice(0,25);
+  $('#hoHistorial').innerHTML=recientes.length?recientes.map(h=>{
+    const ar=DB.areas.find(x=>x.id==h.areaId)||{};
+    return `<div class="hist-item"><b>${empNombre(h.empleado)}</b> — ${ar.nombre||'—'} · <b>${h.horas} h</b> (${h.modo==='checador'?'checador':'manual'})
+    <div class="d">${h.fecha.split('-').reverse().join('/')}${h.nota?' · '+h.nota:''}</div></div>`;}).join('')
+    :'<div class="empty">Sin registros de horas todavía.</div>';
+}
+
+/* ================= JSA · ANÁLISIS DE TRABAJO SEGURO ================= */
+let jsaTemp=null;
+function jsaVacio(){return {id:null,actividad:'',fecha:'',ubicacion:'',areaId:'',supervisorCod:'',empleados:[],herramientas:[],tornillos:[{medida:'',cantidad:''}],pasos:[{paso:'',peligro:'',control:''}]};}
+function openJSA(id){
+  const j=id?DB.jsas.find(x=>x.id===id):null;
+  jsaTemp=j?JSON.parse(JSON.stringify(j)):jsaVacio();
+  if(!jsaTemp.fecha) jsaTemp.fecha=hoy();
+  renderJSAModal();
+}
+function toggleJSAEmp(cod){const i=jsaTemp.empleados.indexOf(cod);if(i>=0)jsaTemp.empleados.splice(i,1);else jsaTemp.empleados.push(cod);renderJSAModal();}
+function toggleJSAHerr(cod){const i=jsaTemp.herramientas.indexOf(cod);if(i>=0)jsaTemp.herramientas.splice(i,1);else jsaTemp.herramientas.push(cod);renderJSAModal();}
+function addTornilloRow(){jsaTemp.tornillos.push({medida:'',cantidad:''});renderJSAModal();}
+function removeTornilloRow(i){jsaTemp.tornillos.splice(i,1);if(!jsaTemp.tornillos.length)jsaTemp.tornillos.push({medida:'',cantidad:''});renderJSAModal();}
+function addPasoRow(){jsaTemp.pasos.push({paso:'',peligro:'',control:''});renderJSAModal();}
+function removePasoRow(i){if(jsaTemp.pasos.length<=1)return toast('Debe haber al menos un paso');jsaTemp.pasos.splice(i,1);renderJSAModal();}
+function renderJSAModal(){
+  const j=jsaTemp;
+  openModal(`<h3>${j.id?'Editar JSA':'Nuevo JSA / Análisis de tarea'}</h3>
+  ${j.id?`<div class="meta">Código: <b>${j.id}</b></div>`:''}
+  ${!j.id&&DB.plantillasJSA.length?`<label>Iniciar desde plantilla (opcional)</label>
+  <select onchange="usarPlantillaJSA(this.value)"><option value="">— Llenar en blanco —</option>${DB.plantillasJSA.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('')}</select>`:''}
+  <label>Actividad / Tarea</label>
+  <input value="${j.actividad}" placeholder="Ej: Cambio de rodillo en línea 3" oninput="jsaTemp.actividad=this.value">
+  <label>Fecha (DD/MM/AAAA)</label>
+  <input value="${j.fecha}" inputmode="numeric" maxlength="10" oninput="autoFecha(this);jsaTemp.fecha=this.value">
+  <label>Área de trabajo</label>
+  <select onchange="jsaTemp.areaId=this.value"><option value="">Sin asignar</option>${DB.areas.map(a=>`<option value="${a.id}" ${j.areaId==a.id?'selected':''}>${a.nombre} (${a.tipo})</option>`).join('')}</select>
+  <label>Ubicación específica (opcional)</label>
+  <input value="${j.ubicacion}" placeholder="Ej: Costado norte, nivel 2" oninput="jsaTemp.ubicacion=this.value">
+  <label>Supervisor responsable</label>
+  <select onchange="jsaTemp.supervisorCod=this.value"><option value="">Sin asignar</option>${DB.supervisores.map(s=>`<option value="${s.codigo}" ${j.supervisorCod===s.codigo?'selected':''}>${s.nombre} ${s.apellido}</option>`).join('')}</select>
+
+  <label>Empleados que ejecutan la actividad</label>
+  <div style="max-height:180px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px">
+    ${DB.empleados.length?DB.empleados.map(e=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px">
+      <input type="checkbox" style="width:auto" ${j.empleados.includes(e.codigo)?'checked':''} onclick="toggleJSAEmp('${e.codigo}')"> ${e.nombres} ${e.apellidos} <span style="color:var(--muted);font-size:12px">${e.codigo}</span></label>`).join(''):'<div class="empty" style="padding:10px">Sin empleados registrados.</div>'}
+  </div>
+
+  <label>Herramientas a utilizar</label>
+  <div style="max-height:180px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px">
+    ${DB.herramientas.length?DB.herramientas.map(h=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px">
+      <input type="checkbox" style="width:auto" ${j.herramientas.includes(h.codigo)?'checked':''} onclick="toggleJSAHerr('${h.codigo}')"> ${h.descripcion} <span style="color:var(--muted);font-size:12px">${h.codigo}</span></label>`).join(''):'<div class="empty" style="padding:10px">Sin herramientas registradas.</div>'}
+  </div>
+
+  <label>Materiales · tornillos/pernos a usar (medida y cantidad)</label>
+  ${j.tornillos.map((t,i)=>`<div class="row" style="margin-top:6px">
+    <input class="grow" placeholder="Medida (ej: 1/4'' x 2'')" value="${t.medida}" oninput="jsaTemp.tornillos[${i}].medida=this.value">
+    <input style="width:90px" type="number" placeholder="Cant." value="${t.cantidad}" oninput="jsaTemp.tornillos[${i}].cantidad=this.value">
+    <button class="btn-d btn-sm" onclick="removeTornilloRow(${i})">✕</button>
+  </div>`).join('')}
+  <button class="btn-s btn-sm" style="margin-top:8px" onclick="addTornilloRow()">+ Agregar material</button>
+
+  <label style="margin-top:16px">Pasos del JSA · peligro identificado y medida de control</label>
+  ${j.pasos.map((p,i)=>`<div class="card" style="margin-top:8px;padding:10px">
+    <div class="row"><b style="font-size:13px">Paso ${i+1}</b><span class="grow"></span><button class="btn-d btn-sm" onclick="removePasoRow(${i})">Quitar paso</button></div>
+    <label style="margin-top:6px">Descripción del paso</label>
+    <input value="${p.paso}" oninput="jsaTemp.pasos[${i}].paso=this.value">
+    <label>Peligro identificado</label>
+    <input value="${p.peligro}" oninput="jsaTemp.pasos[${i}].peligro=this.value">
+    <label>Medida de control / EPP requerido</label>
+    <input value="${p.control}" oninput="jsaTemp.pasos[${i}].control=this.value">
+  </div>`).join('')}
+  <button class="btn-s btn-sm" style="margin-top:8px" onclick="addPasoRow()">+ Agregar paso</button>
+
+  <div style="margin-top:16px"><button class="btn-s" style="width:100%" onclick="guardarComoPlantilla()">💾 Guardar como plantilla para reutilizar</button></div>
+  <div style="margin-top:10px"><button class="btn-p" onclick="saveJSA()">Guardar JSA</button></div>
+  ${j.id?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delJSA('${j.id}')">Eliminar JSA</button></div>`:''}`);
+}
+async function saveJSA(){
+  const j=jsaTemp;
+  if(!j.actividad.trim()) return toast('Indique la actividad o tarea');
+  const fISOv=fechaAISO(j.fecha);
+  if(fISOv===false) return toast('Fecha inválida. Use el formato DD/MM/AAAA');
+  if(!j.empleados.length) return toast('Seleccione al menos un empleado ejecutante');
+  if(!j.pasos.some(p=>p.paso.trim())) return toast('Agregue al menos un paso del JSA con su descripción');
+  j.tornillos=j.tornillos.filter(t=>t.medida.trim()||t.cantidad);
+  j.fechaISO=fISOv||hoyISO();
+  if(j.id){ Object.assign(DB.jsas.find(x=>x.id===j.id),j); }
+  else{ j.id='JSA'+String(DB.seq.jsa++).padStart(4,'0'); j.creado=ahora(); DB.jsas.push(j); }
+  await guardar();closeModal();renderAll();toast('JSA guardado');
+  verJSA(j.id);
+}
+async function delJSA(id){
+  if(!confirm('¿Eliminar este JSA? Esta acción no se puede deshacer.'))return;
+  DB.jsas=DB.jsas.filter(x=>x.id!==id);
+  await guardar();closeModal();renderAll();
+}
+function renderJSA(){
+  const el=$('#jsaLista'); if(!el)return;
+  const list=DB.jsas.slice().reverse();
+  el.innerHTML=list.length?list.map(j=>{
+    const areaNom=j.areaId?(DB.areas.find(a=>a.id==j.areaId)||{}).nombre:'';
+    return `<div class="card" onclick="verJSA('${j.id}')">
+      <div class="row"><h3 class="grow">${j.actividad}</h3><span class="badge" style="background:#e6ebf0;color:var(--ink2)">${j.id}</span></div>
+      <div class="meta">${j.fecha}${areaNom?' · '+areaNom:''} · ${j.empleados.length} empleado(s) · ${j.pasos.length} paso(s)</div>
+    </div>`;}).join(''):'<div class="empty">Sin JSA registrados.<br>Use el botón + para crear el primer análisis de trabajo seguro.</div>';
+}
+function verJSA(id){
+  const j=DB.jsas.find(x=>x.id===id); if(!j)return;
+  openModal(`<h3>JSA ${j.id}</h3><div class="meta">${j.actividad} · ${j.fecha}</div>
+  <div style="margin-top:16px">
+    <button class="btn-p" style="width:100%;margin-bottom:8px" onclick="doPrintJSA('${id}')">🖨️ Imprimir para lectura y firma</button>
+    <button class="btn-s" style="width:100%;margin-bottom:8px" onclick="compartirJSA('${id}')">📤 Compartir PDF por WhatsApp</button>
+    <button class="btn-s" style="width:100%" onclick="openJSA('${id}')">✏️ Editar</button>
+  </div>`);
+}
+function pdfJSA(j){
+  const doc=nuevoPDF();
+  const areaNom=j.areaId?(DB.areas.find(a=>a.id==j.areaId)||{}).nombre:'';
+  const sup=j.supervisorCod?DB.supervisores.find(s=>s.codigo===j.supervisorCod):null;
+  doc.setFontSize(15);doc.text('ANÁLISIS DE TRABAJO SEGURO (JSA)',14,16);
+  doc.setFontSize(9);
+  doc.text(`JSA Nº: ${j.id}     Fecha: ${j.fecha}`,14,24);
+  const actLines=doc.splitTextToSize('Actividad / Tarea: '+j.actividad,182);
+  let y=30; actLines.forEach(l=>{doc.text(l,14,y);y+=5;});
+  doc.text(`Área: ${areaNom||'—'}   Ubicación: ${j.ubicacion||'—'}`,14,y);y+=6;
+  doc.text(`Supervisor responsable: ${sup?sup.nombre+' '+sup.apellido:'—'}`,14,y);y+=8;
+
+  doc.setFontSize(10);doc.text('Personal ejecutante:',14,y);y+=5;
+  doc.setFontSize(9);
+  const nombresEmp=j.empleados.map(c=>empNombre(c)).join('; ')||'—';
+  doc.splitTextToSize(nombresEmp,182).forEach(l=>{doc.text(l,14,y);y+=5;});
+  y+=4;
+
+  doc.setFontSize(10);doc.text('Herramientas a utilizar:',14,y);y+=5;
+  doc.setFontSize(9);
+  const nombresHerr=j.herramientas.map(c=>{const h=DB.herramientas.find(x=>x.codigo===c);return h?h.descripcion:c;}).join('; ')||'—';
+  doc.splitTextToSize(nombresHerr,182).forEach(l=>{doc.text(l,14,y);y+=5;});
+  y+=4;
+
+  if(j.tornillos&&j.tornillos.length){
+    doc.autoTable({startY:y,styles:{fontSize:8},head:[['Material / medida','Cantidad']],
+      body:j.tornillos.map(t=>[t.medida,t.cantidad])});
+    y=doc.lastAutoTable.finalY+8;
+  }
+
+  doc.autoTable({startY:y,styles:{fontSize:8},head:[['Paso','Peligro identificado','Medida de control / EPP']],
+    body:j.pasos.map((p,i)=>[(i+1)+'. '+p.paso,p.peligro,p.control])});
+  y=doc.lastAutoTable.finalY+10;
+
+  if(y>250){doc.addPage();y=18;}
+  doc.setFontSize(9);
+  doc.text('Declaro haber leído, entendido y analizado el presente JSA antes de iniciar la actividad:',14,y);
+  y+=6;
+  const firmantes=j.empleados.map(c=>empNombre(c));
+  if(sup) firmantes.push(sup.nombre+' '+sup.apellido+' (Supervisor)');
+  firmantes.push('Responsable HSE');
+  doc.autoTable({startY:y,styles:{fontSize:8,minCellHeight:10},head:[['Nombre','Firma']],
+    columnStyles:{0:{cellWidth:100},1:{cellWidth:82}},
+    body:firmantes.map(n=>[n,''])});
+  return doc;
+}
+function doPrintJSA(id){
+  const j=DB.jsas.find(x=>x.id===id); if(!j)return;
+  const doc=pdfJSA(j);
+  try{ doc.autoPrint(); window.open(doc.output('bloburl'),'_blank'); }
+  catch(e){ doc.save('JSA-'+id+'.pdf'); }
+  closeModal();
+}
+async function compartirJSA(id){
+  const j=DB.jsas.find(x=>x.id===id); if(!j)return;
+  await compartirReportePDF(pdfJSA(j),'JSA-'+id+'.pdf');
+  closeModal();
+}
+function pdfListadoJSA(){
+  const doc=nuevoPDF();
+  const list=DB.jsas.slice().reverse();
+  doc.setFontSize(16);doc.text('Listado general de JSA',14,18);
+  doc.setFontSize(9);doc.text(`Fecha del reporte: ${hoy()} · ${list.length} registro(s) · Soporte de auditoría HSE`,14,25);
+  doc.autoTable({startY:31,styles:{fontSize:8},head:[['JSA Nº','Fecha','Actividad','Área','Empleados','Supervisor']],
+    body:list.length?list.map(j=>{
+      const areaNom=j.areaId?(DB.areas.find(a=>a.id==j.areaId)||{}).nombre:'';
+      const sup=j.supervisorCod?DB.supervisores.find(s=>s.codigo===j.supervisorCod):null;
+      return[j.id,j.fecha,j.actividad,areaNom||'',j.empleados.map(c=>empNombre(c)).join(', '),sup?sup.nombre+' '+sup.apellido:''];
+    }):[['—','Sin JSA registrados.','','','','']]});
+  return doc;
+}
+function compartirListadoJSA(){compartirReportePDF(pdfListadoJSA(),'Listado-JSA-'+hoyISO()+'.pdf');}
+function printListadoJSA(){
+  const list=DB.jsas.slice().reverse();
+  doPrint(`<h1>Listado general de JSA</h1><div class="sub">Fecha del reporte: ${hoy()} · ${list.length} registro(s) · Soporte de auditoría HSE</div>
+  <table><tr><th>JSA Nº</th><th>Fecha</th><th>Actividad</th><th>Área</th><th>Empleados</th><th>Supervisor</th></tr>
+  ${list.length?list.map(j=>{
+    const areaNom=j.areaId?(DB.areas.find(a=>a.id==j.areaId)||{}).nombre:'';
+    const sup=j.supervisorCod?DB.supervisores.find(s=>s.codigo===j.supervisorCod):null;
+    return `<tr><td>${j.id}</td><td>${j.fecha}</td><td>${j.actividad}</td><td>${areaNom}</td><td>${j.empleados.map(c=>empNombre(c)).join(', ')}</td><td>${sup?sup.nombre+' '+sup.apellido:''}</td></tr>`;
+  }).join(''):'<tr><td colspan="6">Sin JSA registrados.</td></tr>'}
+  </table>`);
+}
+
+function usarPlantillaJSA(id){
+  if(!id) return;
+  const p=DB.plantillasJSA.find(x=>x.id===id); if(!p)return;
+  jsaTemp.areaId=p.areaId||'';
+  jsaTemp.supervisorCod=p.supervisorCod||'';
+  jsaTemp.herramientas=[...p.herramientas];
+  jsaTemp.tornillos=JSON.parse(JSON.stringify(p.tornillos&&p.tornillos.length?p.tornillos:[{medida:'',cantidad:''}]));
+  jsaTemp.pasos=JSON.parse(JSON.stringify(p.pasos&&p.pasos.length?p.pasos:[{paso:'',peligro:'',control:''}]));
+  if(!jsaTemp.actividad.trim()) jsaTemp.actividad=p.nombre;
+  renderJSAModal();
+  toast('Plantilla cargada: seleccione los empleados y guarde');
+}
+async function guardarComoPlantilla(){
+  const nombre=(jsaTemp.actividad||'').trim();
+  if(!nombre) return toast('Escriba primero la actividad/tarea para nombrar la plantilla');
+  const nueva={id:'PLA'+String(DB.seq.pla++).padStart(3,'0'),nombre,areaId:jsaTemp.areaId,supervisorCod:jsaTemp.supervisorCod,
+    herramientas:[...jsaTemp.herramientas],
+    tornillos:JSON.parse(JSON.stringify(jsaTemp.tornillos.filter(t=>t.medida.trim()||t.cantidad))),
+    pasos:JSON.parse(JSON.stringify(jsaTemp.pasos))};
+  DB.plantillasJSA.push(nueva);
+  await guardar();renderPlantillas();toast('Guardado como plantilla: '+nombre);
+}
+
+/* ---- CRUD de plantillas JSA ---- */
+let plaTemp=null;
+function plantillaVacia(){return {id:null,nombre:'',areaId:'',supervisorCod:'',herramientas:[],tornillos:[{medida:'',cantidad:''}],pasos:[{paso:'',peligro:'',control:''}]};}
+function openPlantillaJSA(id){
+  const p=id?DB.plantillasJSA.find(x=>x.id===id):null;
+  plaTemp=p?JSON.parse(JSON.stringify(p)):plantillaVacia();
+  renderPlantillaModal();
+}
+function togglePlaHerr(cod){const i=plaTemp.herramientas.indexOf(cod);if(i>=0)plaTemp.herramientas.splice(i,1);else plaTemp.herramientas.push(cod);renderPlantillaModal();}
+function addPlaTornillo(){plaTemp.tornillos.push({medida:'',cantidad:''});renderPlantillaModal();}
+function removePlaTornillo(i){plaTemp.tornillos.splice(i,1);if(!plaTemp.tornillos.length)plaTemp.tornillos.push({medida:'',cantidad:''});renderPlantillaModal();}
+function addPlaPaso(){plaTemp.pasos.push({paso:'',peligro:'',control:''});renderPlantillaModal();}
+function removePlaPaso(i){if(plaTemp.pasos.length<=1)return toast('Debe haber al menos un paso');plaTemp.pasos.splice(i,1);renderPlantillaModal();}
+function renderPlantillaModal(){
+  const p=plaTemp;
+  openModal(`<h3>${p.id?'Editar plantilla':'Nueva plantilla JSA'}</h3>
+  <label>Nombre de la plantilla / actividad estándar</label>
+  <input value="${p.nombre}" placeholder="Ej: Cambio de rodillo - Línea transportadora" oninput="plaTemp.nombre=this.value">
+  <label>Área de trabajo</label>
+  <select onchange="plaTemp.areaId=this.value"><option value="">Sin asignar</option>${DB.areas.map(a=>`<option value="${a.id}" ${p.areaId==a.id?'selected':''}>${a.nombre} (${a.tipo})</option>`).join('')}</select>
+  <label>Supervisor responsable por defecto (opcional)</label>
+  <select onchange="plaTemp.supervisorCod=this.value"><option value="">Sin asignar</option>${DB.supervisores.map(s=>`<option value="${s.codigo}" ${p.supervisorCod===s.codigo?'selected':''}>${s.nombre} ${s.apellido}</option>`).join('')}</select>
+
+  <label>Herramientas a utilizar</label>
+  <div style="max-height:180px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px">
+    ${DB.herramientas.length?DB.herramientas.map(h=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px">
+      <input type="checkbox" style="width:auto" ${p.herramientas.includes(h.codigo)?'checked':''} onclick="togglePlaHerr('${h.codigo}')"> ${h.descripcion} <span style="color:var(--muted);font-size:12px">${h.codigo}</span></label>`).join(''):'<div class="empty" style="padding:10px">Sin herramientas registradas.</div>'}
+  </div>
+
+  <label>Materiales · tornillos/pernos a usar</label>
+  ${p.tornillos.map((t,i)=>`<div class="row" style="margin-top:6px">
+    <input class="grow" placeholder="Medida (ej: 1/4'' x 2'')" value="${t.medida}" oninput="plaTemp.tornillos[${i}].medida=this.value">
+    <input style="width:90px" type="number" placeholder="Cant." value="${t.cantidad}" oninput="plaTemp.tornillos[${i}].cantidad=this.value">
+    <button class="btn-d btn-sm" onclick="removePlaTornillo(${i})">✕</button>
+  </div>`).join('')}
+  <button class="btn-s btn-sm" style="margin-top:8px" onclick="addPlaTornillo()">+ Agregar material</button>
+
+  <label style="margin-top:16px">Pasos del JSA · peligro identificado y medida de control</label>
+  ${p.pasos.map((s,i)=>`<div class="card" style="margin-top:8px;padding:10px">
+    <div class="row"><b style="font-size:13px">Paso ${i+1}</b><span class="grow"></span><button class="btn-d btn-sm" onclick="removePlaPaso(${i})">Quitar paso</button></div>
+    <label style="margin-top:6px">Descripción del paso</label>
+    <input value="${s.paso}" oninput="plaTemp.pasos[${i}].paso=this.value">
+    <label>Peligro identificado</label>
+    <input value="${s.peligro}" oninput="plaTemp.pasos[${i}].peligro=this.value">
+    <label>Medida de control / EPP requerido</label>
+    <input value="${s.control}" oninput="plaTemp.pasos[${i}].control=this.value">
+  </div>`).join('')}
+  <button class="btn-s btn-sm" style="margin-top:8px" onclick="addPlaPaso()">+ Agregar paso</button>
+
+  <div style="margin-top:18px"><button class="btn-p" onclick="savePlantillaJSA()">Guardar plantilla</button></div>
+  ${p.id?`<div style="margin-top:8px"><button class="btn-d" style="width:100%" onclick="delPlantillaJSA('${p.id}')">Eliminar plantilla</button></div>`:''}`);
+}
+async function savePlantillaJSA(){
+  const p=plaTemp;
+  if(!p.nombre.trim()) return toast('Indique un nombre para la plantilla');
+  if(!p.pasos.some(x=>x.paso.trim())) return toast('Agregue al menos un paso con su descripción');
+  p.tornillos=p.tornillos.filter(t=>t.medida.trim()||t.cantidad);
+  if(p.id){Object.assign(DB.plantillasJSA.find(x=>x.id===p.id),p);}
+  else{p.id='PLA'+String(DB.seq.pla++).padStart(3,'0');DB.plantillasJSA.push(p);}
+  await guardar();closeModal();renderAll();toast('Plantilla guardada');
+}
+async function delPlantillaJSA(id){
+  if(!confirm('¿Eliminar esta plantilla?'))return;
+  DB.plantillasJSA=DB.plantillasJSA.filter(x=>x.id!==id);
+  await guardar();closeModal();renderAll();
+}
+function renderPlantillas(){
+  const el=$('#plaLista'); if(!el)return;
+  el.innerHTML=DB.plantillasJSA.length?DB.plantillasJSA.map(p=>{
+    const areaNom=p.areaId?(DB.areas.find(a=>a.id==p.areaId)||{}).nombre:'';
+    return `<div class="card" onclick="openPlantillaJSA('${p.id}')">
+      <h3>${p.nombre}</h3>
+      <div class="meta">${areaNom?areaNom+' · ':''}${p.herramientas.length} herramienta(s) · ${p.pasos.length} paso(s)</div>
+    </div>`;}).join(''):'<div class="empty">Sin plantillas creadas.<br>Cree una para reutilizarla en próximos JSA de la misma actividad.</div>';
+}
+
+/* ================= PDF Y COMPARTIR (WHATSAPP, ETC.) ================= */
+let waSaveTimer=null;
+function guardarTelWA(v){
+  DB.config.waTel=v.replace(/\D/g,'');
+  clearTimeout(waSaveTimer); waSaveTimer=setTimeout(guardar,500);
+}
+function abrirChatWA(){
+  const t=DB.config.waTel;
+  if(!t) return;
+  window.open('https://wa.me/'+t,'_blank');
+}
+function nuevoPDF(){const {jsPDF}=window.jspdf;return new jsPDF();}
+async function compartirOGuardarPDF(doc,filename){
+  try{
+    const blob=doc.output('blob');
+    const file=new File([blob],filename,{type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:filename});
+      return;
+    }
+  }catch(e){ if(e&&e.name==='AbortError') return; /* usuario canceló, no hacer nada más */ }
+  doc.save(filename);
+  toast('PDF descargado. Ábralo desde sus archivos y compártalo por WhatsApp.');
+}
+async function compartirReportePDF(doc,filename){
+  await compartirOGuardarPDF(doc,filename);
+  if(DB.config.waTel){
+    toast('Abriendo chat de WhatsApp para adjuntar el PDF…');
+    setTimeout(()=>abrirChatWA(),900);
+  }
+}
+function pdfVale(p){
+  const doc=nuevoPDF();
+  const e=DB.empleados.find(x=>x.codigo===p.empleado)||{};
+  doc.setFontSize(16);doc.text('Vale de préstamo de herramientas',14,18);
+  doc.setFontSize(10);doc.text(`Vale Nº ${p.id}   ·   Fecha: ${p.fecha}`,14,26);
+  doc.text(`Empleado: ${e.nombres||''} ${e.apellidos||''}  (${p.empleado})`,14,33);
+  doc.text(`Departamento: ${e.depto||'—'}`,14,39);
+  doc.autoTable({startY:46,head:[['Código','Descripción','Ubicación']],styles:{fontSize:9},
+    body:p.items.map(i=>{const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{};return[i.codigo,h.descripcion||'',h.ubicacion||''];})});
+  let y=doc.lastAutoTable.finalY+12;
+  doc.setFontSize(8);
+  doc.text('El empleado declara recibir las herramientas listadas en buen estado y se compromete a devolverlas',14,y);
+  doc.text('el mismo día y en las mismas condiciones. Toda herramienta no devuelta quedará pendiente por entregar a su nombre.',14,y+4.5);
+  y+=32;
+  doc.line(14,y,86,y);doc.line(114,y,186,y);
+  doc.setFontSize(9);doc.text('Firma del empleado',30,y+5);doc.text('Entregado por',134,y+5);
+  return doc;
+}
+function opcionesVale(pid){
+  const p=DB.prestamos.find(x=>x.id===pid);if(!p)return;
+  openModal(`<h3>Vale ${p.id}</h3><div class="meta">${empNombre(p.empleado)} · ${p.fecha}</div>
+  <div style="margin-top:16px">
+    <button class="btn-p" style="width:100%;margin-bottom:8px" onclick="enviarImpresora(pdfValeTermico(DB.prestamos.find(x=>x.id==='${pid}')),'Vale-${pid}.pdf');closeModal()">🖨️ Enviar a impresora térmica</button>
+    <button class="btn-s" style="width:100%;margin-bottom:8px" onclick="printVale(DB.prestamos.find(x=>x.id==='${pid}'));closeModal()">Imprimir en papel normal (A4)</button>
+    <button class="btn-s" style="width:100%" onclick="compartirVale('${pid}')">📤 Compartir PDF por WhatsApp</button>
+  </div>`);
+}
+async function compartirVale(pid){
+  const p=DB.prestamos.find(x=>x.id===pid);if(!p)return;
+  await compartirReportePDF(pdfVale(p),'Vale-'+p.id+'.pdf');
+  closeModal();
+}
+/* ---- Recibos angostos (58mm) para impresora térmica ---- */
+function enviarImpresora(doc,filename){
+  toast('Elija su impresora (RawBT u otra) en el menú para imprimir');
+  return compartirOGuardarPDF(doc,filename);
+}
+function _reciboAngosto(dibujar){
+  const {jsPDF}=window.jspdf;
+  const w=58,margin=3,usableW=w-margin*2;
+  function render(doc){
+    let y=6;
+    const center=(txt,size,bold)=>{doc.setFontSize(size);doc.setFont(undefined,bold?'bold':'normal');const tw=doc.getTextWidth(txt);doc.text(txt,(w-tw)/2,y);y+=size*0.42+1.3;};
+    const left=(txt,size)=>{doc.setFontSize(size);doc.setFont(undefined,'normal');doc.splitTextToSize(txt,usableW).forEach(l=>{doc.text(l,margin,y);y+=size*0.42+1;});};
+    const rule=()=>{doc.setFontSize(7);doc.text('------------------------------',margin,y);y+=4;};
+    y=dibujar(doc,{center,left,rule,getY:()=>y,setY:v=>y=v});
+    return y;
+  }
+  const medida=new jsPDF({unit:'mm',format:[w,400]});
+  const alto=render(medida);
+  const doc=new jsPDF({unit:'mm',format:[w,Math.max(alto+4,35)]});
+  render(doc);
+  return doc;
+}
+function pdfValeTermico(p){
+  const e=DB.empleados.find(x=>x.codigo===p.empleado)||{};
+  return _reciboAngosto((doc,{center,left,rule,getY,setY})=>{
+    center('VALE DE PRÉSTAMO',10,true);
+    center('Nº '+p.id,8,false);
+    center(p.fecha,7.5,false);
+    setY(getY()+1);rule();
+    left('Empleado: '+(e.nombres||'')+' '+(e.apellidos||''),8);
+    left('Código: '+p.empleado,7.5);
+    if(e.depto) left('Depto.: '+e.depto,7.5);
+    rule();
+    p.items.forEach(i=>{
+      const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{};
+      left(i.codigo+' - '+(h.descripcion||''),8);
+      if(h.ubicacion) left('  Ubicación: '+h.ubicacion,7);
+    });
+    rule();
+    left('Se compromete a devolver el mismo día en buen estado. Toda herramienta no devuelta queda pendiente a su nombre.',6.8);
+    setY(getY()+8);
+    doc.setFontSize(7);doc.text('_____________________',3,getY());setY(getY()+4);
+    center('Firma del empleado',7,false);
+    return getY()+4;
+  });
+}
+function pdfDevolucionTermico(p,codigo,est){
+  const h=DB.herramientas.find(x=>x.codigo===codigo)||{};
+  return _reciboAngosto((doc,{center,left,rule,getY,setY})=>{
+    center('COMPROBANTE DE DEVOLUCIÓN',9,true);
+    center(ahora(),7.5,false);
+    setY(getY()+1);rule();
+    left('Empleado: '+empNombre(p.empleado),8);
+    left('Vale original: '+p.id+' ('+p.fecha+')',7.5);
+    rule();
+    left(codigo+' - '+(h.descripcion||''),8);
+    left('Estado al devolver: '+ESTADOS[est],7.5);
+    rule();
+    setY(getY()+6);
+    doc.setFontSize(7);doc.text('_____________________',3,getY());setY(getY()+4);
+    center('Conforme',7,false);
+    return getY()+4;
+  });
+}
+function pdfInventario(){
+  const u=$('#invUbi').value,e=$('#invEst').value;
+  let list=DB.herramientas.slice();
+  if(u)list=list.filter(h=>h.ubicacion===u);
+  if(e)list=list.filter(h=>h.estado===e);
+  const total=list.reduce((s,h)=>s+(parseFloat(h.costo)||0),0);
+  const doc=nuevoPDF();
+  doc.setFontSize(16);doc.text('Inventario de herramientas',14,18);
+  doc.setFontSize(9);doc.text(`Fecha: ${hoy()}${u?' · Ubicación: '+u:''}${e?' · Estado: '+ESTADOS[e]:''} · ${list.length} artículo(s)`,14,25);
+  doc.autoTable({startY:31,styles:{fontSize:7.5},head:[['Código','Descripción','Ubicación','Responsable','Estado','Situación','Costo','Factura']],
+    body:list.map(h=>{const p=herramientaPrestada(h.codigo);
+      return[h.codigo,h.descripcion,h.ubicacion||'',h.responsable||'',ESTADOS[h.estado],p?'Prestada: '+empNombre(p.empleado):'En almacén',h.costo||'',h.factura||''];})});
+  doc.setFontSize(9);doc.text('Costo total listado: '+total.toFixed(2),14,doc.lastAutoTable.finalY+8);
+  return doc;
+}
+function compartirInventario(){compartirReportePDF(pdfInventario(),'Inventario-'+hoyISO()+'.pdf');}
+function pdfPrestadas(){
+  const rows=[];
+  DB.prestamos.filter(p=>p.activo).forEach(p=>p.items.filter(i=>!i.devuelto).forEach(i=>{
+    const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{};
+    rows.push([i.codigo,h.descripcion||'',empNombre(p.empleado),p.fecha,p.id,esVencido(p)?'PENDIENTE POR ENTREGAR':'Del día']);
+  }));
+  const doc=nuevoPDF();
+  doc.setFontSize(16);doc.text('Herramientas prestadas',14,18);
+  doc.setFontSize(9);doc.text(`Fecha: ${hoy()} · ${rows.length} herramienta(s) fuera del almacén`,14,25);
+  doc.autoTable({startY:31,styles:{fontSize:8},head:[['Código','Descripción','Empleado','Desde','Vale','Situación']],
+    body:rows.length?rows:[['—','Ninguna herramienta prestada.','','','','']]});
+  return doc;
+}
+function compartirPrestadas(){compartirReportePDF(pdfPrestadas(),'Prestadas-'+hoyISO()+'.pdf');}
+function pdfMovCasas(){
+  const mov=DB.histCasas.slice().reverse();
+  const doc=nuevoPDF();
+  doc.setFontSize(16);doc.text('Movimientos de casas',14,18);
+  doc.setFontSize(9);doc.text(`Fecha del reporte: ${hoy()} · ${mov.length} movimiento(s)`,14,25);
+  doc.autoTable({startY:31,styles:{fontSize:8},head:[['Fecha y hora','Empleado','Tipo','Detalle']],
+    body:mov.length?mov.map(m=>[m.fecha,empNombre(m.empleado),m.tipo,m.detalle]):[['—','Sin movimientos registrados.','','']]});
+  return doc;
+}
+function compartirMovCasas(){compartirReportePDF(pdfMovCasas(),'Movimientos-casas-'+hoyISO()+'.pdf');}
+function pdfHoras(){
+  const doc=nuevoPDF();
+  doc.setFontSize(16);doc.text('Horas-hombre por área',14,18);
+  doc.setFontSize(9);doc.text(`Fecha del reporte: ${hoy()}`,14,25);
+  let y=31;
+  doc.setFontSize(11);doc.text('Resumen por área',14,y);y+=4;
+  doc.autoTable({startY:y+2,styles:{fontSize:8},head:[['Área','Tipo','Horas totales']],
+    body:DB.areas.length?DB.areas.map(ar=>{const tot=DB.horas.filter(h=>h.areaId==ar.id).reduce((s,h)=>s+(+h.horas||0),0);
+      return[ar.nombre,ar.tipo,tot.toFixed(2)];}):[['—','Sin áreas registradas.','']]});
+  y=doc.lastAutoTable.finalY+10;
+  doc.setFontSize(11);doc.text('Detalle por empleado y área',14,y);
+  const detalle=DB.horas.slice().reverse();
+  doc.autoTable({startY:y+2,styles:{fontSize:7.5},head:[['Fecha','Empleado','Área','Horas','Modo']],
+    body:detalle.length?detalle.map(h=>{const ar=DB.areas.find(a=>a.id==h.areaId)||{};
+      return[h.fecha.split('-').reverse().join('/'),empNombre(h.empleado),ar.nombre||'',h.horas,h.modo==='checador'?'Checador':'Manual'];}):[['—','Sin registros de horas.','','','']]});
+  return doc;
+}
+function compartirHoras(){compartirReportePDF(pdfHoras(),'Horas-area-'+hoyISO()+'.pdf');}
+
+/* ================= IMPRESIONES (formato físico) ================= */
+function doPrint(html){$('#printArea').innerHTML=html;setTimeout(()=>window.print(),150);}
+function printVale(p){
+  const e=DB.empleados.find(x=>x.codigo===p.empleado)||{};
+  doPrint(`<h1>Vale de préstamo de herramientas</h1>
+  <div class="sub">Vale Nº <b>${p.id}</b> · Fecha: ${p.fecha}</div>
+  <p><b>Empleado:</b> ${e.nombres||''} ${e.apellidos||''} (${p.empleado})<br>
+  <b>Departamento:</b> ${e.depto||'—'}</p>
+  <table><tr><th>Código interno</th><th>Descripción</th><th>Ubicación</th></tr>
+  ${p.items.map(i=>{const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{};
+    return `<tr><td>${i.codigo}</td><td>${h.descripcion||''}</td><td>${h.ubicacion||''}</td></tr>`;}).join('')}
+  </table>
+  <p style="font-size:11px">El empleado declara recibir las herramientas listadas en buen estado y se compromete a devolverlas <b>el mismo día</b> y en las mismas condiciones. Toda herramienta no devuelta quedará registrada como pendiente por entregar a su nombre.</p>
+  <div class="firma"><div>Firma del empleado</div><div>Entregado por</div></div>`);
+}
+function reimprimirVale(pid){const p=DB.prestamos.find(x=>x.id===pid);if(p)printVale(p);}
+function printEtiqueta(codigo,texto){
+  doPrint(`<div style="text-align:center;padding-top:20px"><div style="font-size:14px;font-weight:bold">${texto}</div>
+  <svg id="etq"></svg></div>`);
+  bc($('#printArea').querySelector('#etq'),codigo);
+}
+function renderInvFiltros(){
+  const ubis=[...new Set(DB.herramientas.map(h=>h.ubicacion).filter(Boolean))];
+  $('#invUbi').innerHTML='<option value="">Toda ubicación</option>'+ubis.map(u=>`<option>${u}</option>`).join('');
+}
+function printInventario(){
+  const u=$('#invUbi').value,e=$('#invEst').value;
+  let list=DB.herramientas.slice();
+  if(u)list=list.filter(h=>h.ubicacion===u);
+  if(e)list=list.filter(h=>h.estado===e);
+  const total=list.reduce((s,h)=>s+(parseFloat(h.costo)||0),0);
+  doPrint(`<h1>Inventario de herramientas</h1>
+  <div class="sub">Fecha: ${hoy()}${u?' · Ubicación: '+u:''}${e?' · Estado: '+ESTADOS[e]:''} · ${list.length} artículo(s)</div>
+  <table><tr><th>Código</th><th>Descripción</th><th>Ubicación</th><th>Responsable</th><th>Estado</th><th>Situación</th><th>Costo</th><th>Factura</th></tr>
+  ${list.map(h=>{const p=herramientaPrestada(h.codigo);
+    return `<tr><td>${h.codigo}</td><td>${h.descripcion}</td><td>${h.ubicacion||''}</td><td>${h.responsable||''}</td><td>${ESTADOS[h.estado]}</td><td>${p?'Prestada: '+empNombre(p.empleado):'En almacén'}</td><td>${h.costo||''}</td><td>${h.factura||''}</td></tr>`;}).join('')}
+  </table><p><b>Costo total listado:</b> ${total.toFixed(2)}</p>`);
+}
+function printPrestadas(){
+  const rows=[];
+  DB.prestamos.filter(p=>p.activo).forEach(p=>p.items.filter(i=>!i.devuelto).forEach(i=>{
+    const h=DB.herramientas.find(x=>x.codigo===i.codigo)||{};
+    rows.push(`<tr><td>${i.codigo}</td><td>${h.descripcion||''}</td><td>${empNombre(p.empleado)}</td><td>${p.fecha}</td><td>${p.id}</td><td>${esVencido(p)?'PENDIENTE POR ENTREGAR (préstamo del '+p.fecha.split(',')[0]+')':'Del día'}</td></tr>`);
+  }));
+  doPrint(`<h1>Herramientas prestadas</h1><div class="sub">Fecha: ${hoy()} · ${rows.length} herramienta(s) fuera del almacén</div>
+  <table><tr><th>Código</th><th>Descripción</th><th>Empleado</th><th>Desde</th><th>Vale</th><th>Situación</th></tr>${rows.join('')||'<tr><td colspan="6">Ninguna herramienta prestada.</td></tr>'}</table>`);
+}
+function printMovCasas(){
+  const mov=DB.histCasas.slice().reverse();
+  doPrint(`<h1>Movimientos de casas</h1><div class="sub">Fecha del reporte: ${hoy()} · ${mov.length} movimiento(s)</div>
+  <table><tr><th>Fecha y hora</th><th>Empleado</th><th>Tipo</th><th>Detalle</th></tr>
+  ${mov.length?mov.map(m=>`<tr><td>${m.fecha}</td><td>${empNombre(m.empleado)}</td><td>${m.tipo}</td><td>${m.detalle}</td></tr>`).join(''):'<tr><td colspan="4">Sin movimientos registrados.</td></tr>'}
+  </table>`);
+}
+function printHoras(){
+  const detalle=DB.horas.slice().reverse();
+  doPrint(`<h1>Horas-hombre por área</h1><div class="sub">Fecha del reporte: ${hoy()}</div>
+  <h3 style="margin-top:14px;font-size:14px">Resumen por área</h3>
+  <table><tr><th>Área</th><th>Tipo</th><th>Horas totales</th></tr>
+  ${DB.areas.length?DB.areas.map(ar=>{const tot=DB.horas.filter(h=>h.areaId==ar.id).reduce((s,h)=>s+(+h.horas||0),0);
+    return `<tr><td>${ar.nombre}</td><td>${ar.tipo}</td><td>${tot.toFixed(2)}</td></tr>`;}).join(''):'<tr><td colspan="3">Sin áreas registradas.</td></tr>'}
+  </table>
+  <h3 style="margin-top:14px;font-size:14px">Detalle por empleado y área</h3>
+  <table><tr><th>Fecha</th><th>Empleado</th><th>Área</th><th>Horas</th><th>Modo</th></tr>
+  ${detalle.length?detalle.map(h=>{const ar=DB.areas.find(a=>a.id==h.areaId)||{};
+    return `<tr><td>${h.fecha.split('-').reverse().join('/')}</td><td>${empNombre(h.empleado)}</td><td>${ar.nombre||''}</td><td>${h.horas}</td><td>${h.modo==='checador'?'Checador':'Manual'}</td></tr>`;}).join(''):'<tr><td colspan="5">Sin registros de horas.</td></tr>'}
+  </table>`);
+}
+
+/* ================= COPIA DE SEGURIDAD ================= */
+function exportar(){
+  const blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='almacen-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importar(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{try{const d=JSON.parse(r.result);
+    if(!d.herramientas||!d.empleados)throw 0;
+    if(!confirm('Esto reemplazará todos los datos actuales. ¿Continuar?'))return;
+    DB=d;await guardar();renderAll();toast('Datos restaurados');}
+    catch(e){toast('Archivo no válido');}};
+  r.readAsText(f);inp.value='';
+}
+
+if(location.protocol==='file:') $('#avisoRespaldo').style.display='block';
+cargar();
+</script>
+</body>
+</html>
